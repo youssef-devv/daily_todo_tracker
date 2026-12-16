@@ -154,7 +154,7 @@
           <input
             id="ledger-space-input"
             type="text"
-            value="youssef-daily-ledger"
+            value="youssef-daily-ops"
             class="w-full font-mono-code text-xs bg-white border border-[#111111] rounded-md px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-[#0047FF]"
           />
         </div>
@@ -373,6 +373,9 @@
       }
     ];
 
+    // Expose DEFAULT_TASKS globally for cross-script access
+    window.DEFAULT_TASKS = DEFAULT_TASKS;
+
     const TIER_STYLES = {
       'TIER 01': {
         rank: 1,
@@ -397,7 +400,7 @@
     let draggedTaskId = null;
     let dropPosition = 'bottom';
 
-    // Sync runtime state
+    // Pre-configured Firebase credentials for daily-todo-sync-3946f
     const DEFAULT_FIREBASE_CONFIG = {
       apiKey: "AIzaSyAMkcfi6FV9gej-zoFlx0zlWZei9RgivcE",
       authDomain: "daily-todo-sync-3946f.firebaseapp.com",
@@ -416,8 +419,78 @@
     let cloudBridge = null; // Initialized asynchronously by the Firestore module
 
     // =========================================================================
-    // 2. TIER SORTING & NORMALIZATION HELPERS
-// ... existing code ... -->
+    // 2. TIER SORTING, NORMALIZATION & MERGE HELPERS
+    // =========================================================================
+    function normalizeTier(tier) {
+      return TIER_STYLES[tier] ? tier : 'TIER 02';
+    }
+
+    function normalizeTask(raw, fallbackIndex = 0) {
+      const safeTier = normalizeTier(raw && raw.tier);
+      return {
+        id: (raw && raw.id) ? String(raw.id) : ('task-' + Date.now() + '-' + fallbackIndex + '-' + Math.random().toString(36).slice(2, 6)),
+        text: (raw && typeof raw.text === 'string' && raw.text.trim()) ? raw.text.trim() : 'Untitled task',
+        tier: safeTier,
+        completed: Boolean(raw && raw.completed),
+        orderIndex: (raw && typeof raw.orderIndex === 'number' && Number.isFinite(raw.orderIndex)) ? raw.orderIndex : fallbackIndex,
+        updatedAt: (raw && typeof raw.updatedAt === 'number' && Number.isFinite(raw.updatedAt)) ? raw.updatedAt : Date.now()
+      };
+    }
+
+    function reindexTasks(list) {
+      return (Array.isArray(list) ? list : []).map((t, idx) => ({
+        ...normalizeTask(t, idx),
+        orderIndex: idx
+      }));
+    }
+
+    // Sort strictly by Tier 01 -> Tier 02 -> Tier 03, preserving relative order inside each tier
+    function sortTasksByTier(list) {
+      return [...list]
+        .sort((a, b) => {
+          const rankA = TIER_STYLES[normalizeTier(a.tier)].rank;
+          const rankB = TIER_STYLES[normalizeTier(b.tier)].rank;
+          if (rankA !== rankB) return rankA - rankB;
+          return (a.orderIndex ?? 0) - (b.orderIndex ?? 0);
+        })
+        .map((t, idx) => ({ ...t, orderIndex: idx }));
+    }
+
+    // Merge local and remote task arrays by id using the newest updatedAt timestamp
+    function mergeTasksByTimestamp(localList, remoteList) {
+      const mergedMap = new Map();
+      const safeLocal = Array.isArray(localList) ? localList : [];
+      const safeRemote = Array.isArray(remoteList) ? remoteList : [];
+
+      safeLocal.forEach((item, idx) => {
+        const norm = normalizeTask(item, idx);
+        mergedMap.set(norm.id, norm);
+      });
+
+      safeRemote.forEach((item, idx) => {
+        const norm = normalizeTask(item, idx);
+        const existing = mergedMap.get(norm.id);
+        if (!existing) {
+          mergedMap.set(norm.id, norm);
+        } else if ((norm.updatedAt || 0) >= (existing.updatedAt || 0)) {
+          mergedMap.set(norm.id, {
+            ...existing,
+            ...norm,
+            updatedAt: Math.max(norm.updatedAt || 0, existing.updatedAt || 0)
+          });
+        }
+      });
+
+      const combined = Array.from(mergedMap.values()).sort((a, b) => {
+        if ((a.orderIndex ?? 0) !== (b.orderIndex ?? 0)) {
+          return (a.orderIndex ?? 0) - (b.orderIndex ?? 0);
+        }
+        return (a.updatedAt ?? 0) - (b.updatedAt ?? 0);
+      });
+
+      return reindexTasks(combined);
+    }
+
     // =========================================================================
     // 3. LOCAL PERSISTENCE & SYNC STATUS UI
     // =========================================================================
@@ -447,42 +520,88 @@
           spaceKey: 'youssef-daily-ops'
         };
       }
-      document.getElementById('firebase-config-input').value = syncConfig.firebaseConfigRaw;
-      document.getElementById('ledger-space-input').value = syncConfig.spaceKey;
+      const cfgInput = document.getElementById('firebase-config-input');
+      const spaceInput = document.getElementById('ledger-space-input');
+      if (cfgInput) cfgInput.value = syncConfig.firebaseConfigRaw;
+      if (spaceInput) spaceInput.value = syncConfig.spaceKey;
     }
 
     function saveSyncConfig() {
-// ... existing code ... -->
+      try {
+        localStorage.setItem(SYNC_CONFIG_KEY, JSON.stringify(syncConfig));
+      } catch (err) {
+        console.error('Failed to save sync config:', err);
+      }
     }
-    // Primary persistence call: always saves locally first, then pushes to cloud if connected
-    function persistTasks(statusNote = 'SAVED OFFLINE') {
+
+    function writeLocalStorageOnly() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+        setLastSyncTime(new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
+      } catch (err) {
+        console.error('Failed to write tasks to localStorage:', err);
+        updateSyncIndicator('ERROR', '#FF3B1D', 'LOCALSTORAGE');
+      }
+    }
+
+    function loadTasks() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) {
+            tasks = reindexTasks(parsed);
+            return tasks;
+          }
+        }
+      } catch (err) {
+        console.error('Failed to read tasks from localStorage:', err);
+      }
+
+      const fallbackSource = Array.isArray(window.DEFAULT_TASKS) ? window.DEFAULT_TASKS : DEFAULT_TASKS;
+      tasks = reindexTasks(fallbackSource.map(item => ({ ...item, updatedAt: Date.now() })));
+      writeLocalStorageOnly();
+      return tasks;
+    }
+
+    function saveTasks(statusNote = 'SAVED OFFLINE') {
       tasks = reindexTasks(tasks);
       writeLocalStorageOnly();
       flashStatus(statusNote);
 
       if (cloudBridge && typeof cloudBridge.pushAll === 'function') {
         updateSyncIndicator(
-          navigator.onLine ? 'SYNCING' : 'OFFLINE/QUEUED',
-          navigator.onLine ? '#0047FF' : '#FF3B1D',
-          navigator.onLine ? 'FIRESTORE (SYNCING)' : 'FIRESTORE (QUEUED)'
+          navigator.onLine ? 'SYNCED' : 'OFFLINE/QUEUED',
+          navigator.onLine ? '#22C55E' : '#FF3B1D',
+          navigator.onLine ? 'FIRESTORE + LOCAL' : 'FIRESTORE OFFLINE/QUEUED'
         );
         cloudBridge.pushAll(tasks).catch(err => {
           console.error('Cloud push failed:', err);
-          updateSyncIndicator('OFFLINE/QUEUED', '#FF3B1D', 'FIRESTORE QUEUED');
+          updateSyncIndicator('OFFLINE/QUEUED', '#FF3B1D', 'FIRESTORE OFFLINE/QUEUED');
         });
       }
     }
 
     function setLastSyncTime(label) {
-// ... existing code ... -->
+      const el = document.getElementById('last-sync-label');
+      if (el) el.textContent = label;
     }
+
+    function setDrawerFeedback(message, isError = false) {
+      const el = document.getElementById('sync-drawer-feedback');
+      if (!el) return;
+      el.textContent = message;
+      el.className = isError
+        ? 'font-mono-code text-[11px] text-[#FF3B1D] font-bold min-h-[16px]'
+        : 'font-mono-code text-[11px] text-[#0047FF] font-semibold min-h-[16px]';
+    }
+
     function updateSyncIndicator(pillText, dotColor, engineText) {
       const pill = document.getElementById('sync-pill');
       const dot = document.getElementById('sync-dot');
       const engineLabel = document.getElementById('engine-status-label');
       const netLabel = document.getElementById('net-status-label');
 
-      // Normalize status vocabulary into Synced, Offline/Queued, or Error (plus Local-Only)
       let normalizedPill = pillText;
       if (pillText === 'CLOUD SYNC' || pillText === 'SYNCED' || pillText === 'SYNCING') {
         normalizedPill = 'SYNCED';
@@ -490,12 +609,14 @@
         normalizedPill = 'OFFLINE/QUEUED';
       } else if (pillText === 'SYNC ERROR' || pillText === 'ERROR') {
         normalizedPill = 'ERROR';
+      } else if (pillText === 'LOCAL-ONLY') {
+        normalizedPill = 'LOCAL-ONLY';
       }
 
       if (pill) pill.textContent = normalizedPill;
-      if (dot) dot.style.backgroundColor = dotColor;
+      if (dot && dotColor) dot.style.backgroundColor = dotColor;
       if (engineLabel && engineText) {
-        engineLabel.textContent = `${engineText} · ${normalizedPill}`;
+        engineLabel.textContent = engineText;
         engineLabel.className = normalizedPill === 'ERROR'
           ? 'font-bold text-[#FF3B1D] mt-0.5'
           : normalizedPill === 'OFFLINE/QUEUED'
@@ -510,9 +631,448 @@
       }
     }
 
+    let statusTimeout = null;
     function flashStatus(msg) {
-// ... existing code ... -->
+      const statusEl = document.getElementById('status-message');
+      if (!statusEl) return;
+      statusEl.textContent = msg;
+      clearTimeout(statusTimeout);
+      statusTimeout = setTimeout(() => {
+        statusEl.textContent = 'READY FOR EXECUTION';
+      }, 2200);
     }
+
+    // =========================================================================
+    // 4. PROGRESS & RENDERING ENGINE
+    // =========================================================================
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function updateProgress() {
+      const total = tasks.length;
+      const done = tasks.filter(t => t.completed).length;
+      const pct = total === 0 ? 0 : Math.round((done / total) * 100);
+
+      const counterText = document.getElementById('counter-text');
+      const percentText = document.getElementById('percent-text');
+      const progressBar = document.getElementById('progress-bar');
+
+      if (counterText) counterText.textContent = `${done} / ${total} DONE`;
+      if (percentText) percentText.textContent = `${pct}%`;
+      if (progressBar) {
+        progressBar.style.width = `${pct}%`;
+        progressBar.style.backgroundColor = pct === 100 && total > 0 ? '#0047FF' : '#FF3B1D';
+      }
+    }
+
+    function getFilteredTasks() {
+      const ordered = [...tasks].sort((a, b) => (a.orderIndex ?? 0) - (b.orderIndex ?? 0));
+      if (currentFilter === 'ALL') return ordered;
+      return ordered.filter(t => normalizeTier(t.tier) === currentFilter);
+    }
+
+    function renderTasks() {
+      const listEl = document.getElementById('task-list');
+      const emptyEl = document.getElementById('empty-state');
+      if (!listEl || !emptyEl) return;
+
+      const visibleTasks = getFilteredTasks();
+      updateProgress();
+
+      if (visibleTasks.length === 0) {
+        listEl.innerHTML = '';
+        emptyEl.classList.remove('hidden');
+        return;
+      }
+
+      emptyEl.classList.add('hidden');
+      listEl.innerHTML = visibleTasks.map((task) => {
+        const safeTier = normalizeTier(task.tier);
+        const tierMeta = TIER_STYLES[safeTier];
+        const checkedAttr = task.completed ? 'checked' : '';
+        const textClass = task.completed
+          ? 'line-through text-[#777777] decoration-2 decoration-[#FF3B1D]'
+          : 'text-[#111111]';
+        const rowBg = task.completed ? 'bg-[#F5F3EC]' : 'bg-[#FAF9F5] hover:bg-[#F5F2EA]';
+
+        return `
+          <div
+            class="task-row flex items-start sm:items-center justify-between gap-3 px-4 sm:px-6 py-3.5 ${rowBg}"
+            data-task-id="${escapeHtml(task.id)}"
+            draggable="true"
+          >
+            <div class="flex items-start sm:items-center gap-3 min-w-0 flex-1">
+              <!-- Drag / Touch Handle -->
+              <button
+                type="button"
+                class="drag-handle font-mono-code text-xs text-[#777777] hover:text-[#111111] select-none pt-0.5 sm:pt-0 cursor-grab active:cursor-grabbing touch-none"
+                title="Drag or touch-slide to reorder"
+                aria-label="Reorder task"
+              >
+                ⋮⋮
+              </button>
+
+              <!-- Completion Checkbox -->
+              <input
+                type="checkbox"
+                ${checkedAttr}
+                class="task-checkbox w-4 h-4 mt-1 sm:mt-0 accent-[#0047FF] border-2 border-[#111111] rounded cursor-pointer shrink-0"
+                aria-label="Toggle task completion"
+              />
+
+              <!-- Tier Badge + Task Text -->
+              <div class="min-w-0 flex-1 flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-2.5">
+                <span class="inline-block w-fit font-mono-code text-[10px] font-bold uppercase px-2 py-0.5 rounded border ${tierMeta.badgeClass} shrink-0">
+                  ${tierMeta.label}
+                </span>
+                <span class="text-sm font-medium break-words ${textClass}">
+                  ${escapeHtml(task.text)}
+                </span>
+              </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button
+                type="button"
+                class="edit-task-btn font-mono-code text-[10px] font-bold uppercase px-2 py-1 rounded border border-[#111111] bg-white hover:bg-[#0047FF] hover:text-white transition-colors cursor-pointer"
+              >
+                Edit
+              </button>
+              <button
+                type="button"
+                class="delete-task-btn font-mono-code text-[10px] font-bold uppercase px-2 py-1 rounded border border-[#111111] bg-white hover:bg-[#FF3B1D] hover:text-white transition-colors cursor-pointer"
+              >
+                Del
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      bindTaskRowEvents();
+    }
+
+    // =========================================================================
+    // 5. TASK CRUD, FILTERING, AUTO-SORT & RESET ACTIONS
+    // =========================================================================
+    function addTask(text, tier) {
+      const cleaned = String(text || '').trim();
+      if (!cleaned) return;
+
+      const newTask = {
+        id: 'task-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7),
+        text: cleaned,
+        tier: normalizeTier(tier),
+        completed: false,
+        orderIndex: tasks.length,
+        updatedAt: Date.now()
+      };
+
+      tasks.push(newTask);
+      renderTasks();
+      saveTasks('ITEM ADDED');
+    }
+
+    function toggleTaskCompleted(taskId) {
+      tasks = tasks.map(t => t.id === taskId
+        ? { ...t, completed: !t.completed, updatedAt: Date.now() }
+        : t
+      );
+      renderTasks();
+      saveTasks('STATUS UPDATED');
+    }
+
+    function deleteTask(taskId) {
+      tasks = reindexTasks(tasks.filter(t => t.id !== taskId));
+      renderTasks();
+      saveTasks('ITEM REMOVED');
+    }
+
+    function openEditModal(taskId) {
+      const target = tasks.find(t => t.id === taskId);
+      if (!target) return;
+
+      editingTaskId = taskId;
+      document.getElementById('edit-tier-select').value = normalizeTier(target.tier);
+      document.getElementById('edit-task-input').value = target.text;
+      const modal = document.getElementById('edit-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.getElementById('edit-task-input').focus();
+    }
+
+    function closeEditModal() {
+      editingTaskId = null;
+      const modal = document.getElementById('edit-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function setFilter(filterKey) {
+      currentFilter = filterKey;
+      document.querySelectorAll('.filter-btn').forEach((btn) => {
+        const active = btn.dataset.filter === filterKey;
+        btn.className = active
+          ? 'filter-btn font-mono-code text-[11px] font-bold uppercase px-2.5 py-1.5 rounded-md border border-[#111111] bg-[#111111] text-white transition-colors cursor-pointer'
+          : 'filter-btn font-mono-code text-[11px] font-bold uppercase px-2.5 py-1.5 rounded-md border border-[#111111] bg-white text-[#111111] hover:bg-[#E6E3DA] transition-colors cursor-pointer';
+      });
+      renderTasks();
+    }
+
+    // =========================================================================
+    // 6. DRAG-AND-DROP & TOUCH REORDERING
+    // =========================================================================
+    function reorderTasksRelative(sourceId, targetId, position) {
+      if (!sourceId || !targetId || sourceId === targetId) return;
+
+      const ordered = [...tasks].sort((a, b) => (a.orderIndex ?? 0) - (b.orderIndex ?? 0));
+      const fromIdx = ordered.findIndex(t => t.id === sourceId);
+      const toIdx = ordered.findIndex(t => t.id === targetId);
+      if (fromIdx === -1 || toIdx === -1) return;
+
+      const [moved] = ordered.splice(fromIdx, 1);
+      const updatedTargetIdx = ordered.findIndex(t => t.id === targetId);
+      const insertAt = position === 'top' ? updatedTargetIdx : updatedTargetIdx + 1;
+
+      ordered.splice(insertAt, 0, { ...moved, updatedAt: Date.now() });
+      tasks = reindexTasks(ordered);
+      renderTasks();
+      saveTasks('ORDER SAVED');
+    }
+
+    function clearDragIndicators() {
+      document.querySelectorAll('.task-row').forEach((row) => {
+        row.classList.remove('dragging', 'drag-over-top', 'drag-over-bottom');
+      });
+    }
+
+    function bindTaskRowEvents() {
+      document.querySelectorAll('.task-row').forEach((row) => {
+        const taskId = row.dataset.taskId;
+
+        const checkbox = row.querySelector('.task-checkbox');
+        if (checkbox) {
+          checkbox.addEventListener('change', () => toggleTaskCompleted(taskId));
+        }
+
+        const editBtn = row.querySelector('.edit-task-btn');
+        if (editBtn) {
+          editBtn.addEventListener('click', () => openEditModal(taskId));
+        }
+
+        const delBtn = row.querySelector('.delete-task-btn');
+        if (delBtn) {
+          delBtn.addEventListener('click', () => deleteTask(taskId));
+        }
+
+        // Mouse / HTML5 Drag and Drop
+        row.addEventListener('dragstart', (e) => {
+          draggedTaskId = taskId;
+          row.classList.add('dragging');
+          if (e.dataTransfer) {
+            e.dataTransfer.effectAllowed = 'move';
+            e.dataTransfer.setData('text/plain', taskId);
+          }
+        });
+
+        row.addEventListener('dragover', (e) => {
+          e.preventDefault();
+          if (!draggedTaskId || draggedTaskId === taskId) return;
+          const rect = row.getBoundingClientRect();
+          const midpoint = rect.top + rect.height / 2;
+          dropPosition = e.clientY < midpoint ? 'top' : 'bottom';
+          row.classList.toggle('drag-over-top', dropPosition === 'top');
+          row.classList.toggle('drag-over-bottom', dropPosition === 'bottom');
+        });
+
+        row.addEventListener('dragleave', () => {
+          row.classList.remove('drag-over-top', 'drag-over-bottom');
+        });
+
+        row.addEventListener('drop', (e) => {
+          e.preventDefault();
+          const sourceId = draggedTaskId || (e.dataTransfer && e.dataTransfer.getData('text/plain'));
+          clearDragIndicators();
+          draggedTaskId = null;
+          reorderTasksRelative(sourceId, taskId, dropPosition);
+        });
+
+        row.addEventListener('dragend', () => {
+          draggedTaskId = null;
+          clearDragIndicators();
+        });
+
+        // Touch Reordering on mobile screens
+        const handle = row.querySelector('.drag-handle') || row;
+        handle.addEventListener('touchstart', () => {
+          draggedTaskId = taskId;
+          row.classList.add('dragging');
+        }, { passive: true });
+
+        handle.addEventListener('touchmove', (e) => {
+          if (!draggedTaskId || !e.touches || e.touches.length === 0) return;
+          const touch = e.touches[0];
+          const elUnderFinger = document.elementFromPoint(touch.clientX, touch.clientY);
+          const targetRow = elUnderFinger ? elUnderFinger.closest('.task-row') : null;
+
+          document.querySelectorAll('.task-row').forEach(r => r.classList.remove('drag-over-top', 'drag-over-bottom'));
+          if (targetRow && targetRow.dataset.taskId !== draggedTaskId) {
+            const rect = targetRow.getBoundingClientRect();
+            dropPosition = touch.clientY < rect.top + rect.height / 2 ? 'top' : 'bottom';
+            targetRow.classList.toggle('drag-over-top', dropPosition === 'top');
+            targetRow.classList.toggle('drag-over-bottom', dropPosition === 'bottom');
+          }
+        }, { passive: true });
+
+        handle.addEventListener('touchend', (e) => {
+          if (!draggedTaskId) return;
+          const sourceId = draggedTaskId;
+          let targetId = null;
+
+          if (e.changedTouches && e.changedTouches.length > 0) {
+            const touch = e.changedTouches[0];
+            const elUnderFinger = document.elementFromPoint(touch.clientX, touch.clientY);
+            const targetRow = elUnderFinger ? elUnderFinger.closest('.task-row') : null;
+            if (targetRow) targetId = targetRow.dataset.taskId;
+          }
+
+          clearDragIndicators();
+          draggedTaskId = null;
+          if (targetId && targetId !== sourceId) {
+            reorderTasksRelative(sourceId, targetId, dropPosition);
+          }
+        });
+      });
+    }
+
+    // =========================================================================
+    // 7. UI EVENT BINDINGS & JSON EXPORT/IMPORT
+    // =========================================================================
+    document.getElementById('add-task-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const input = document.getElementById('new-task-input');
+      const tierSelect = document.getElementById('tier-select');
+      addTask(input.value, tierSelect.value);
+      input.value = '';
+      input.focus();
+    });
+
+    document.getElementById('edit-task-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!editingTaskId) return;
+      const newText = document.getElementById('edit-task-input').value.trim();
+      const newTier = normalizeTier(document.getElementById('edit-tier-select').value);
+      if (!newText) return;
+
+      tasks = tasks.map(t => t.id === editingTaskId
+        ? { ...t, text: newText, tier: newTier, updatedAt: Date.now() }
+        : t
+      );
+      closeEditModal();
+      renderTasks();
+      saveTasks('ITEM UPDATED');
+    });
+
+    document.getElementById('close-modal-btn').addEventListener('click', closeEditModal);
+    document.getElementById('cancel-edit-btn').addEventListener('click', closeEditModal);
+    document.getElementById('edit-modal').addEventListener('click', (e) => {
+      if (e.target.id === 'edit-modal') closeEditModal();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeEditModal();
+    });
+
+    document.querySelectorAll('.filter-btn').forEach((btn) => {
+      btn.addEventListener('click', () => setFilter(btn.dataset.filter));
+    });
+
+    document.getElementById('autosort-btn').addEventListener('click', () => {
+      tasks = sortTasksByTier(tasks).map(t => ({ ...t, updatedAt: Date.now() }));
+      renderTasks();
+      saveTasks('SORTED BY TIER');
+    });
+
+    document.getElementById('reset-defaults-btn').addEventListener('click', () => {
+      const fallbackSource = Array.isArray(window.DEFAULT_TASKS) ? window.DEFAULT_TASKS : DEFAULT_TASKS;
+      tasks = reindexTasks(fallbackSource.map((item, i) => ({
+        ...item,
+        id: 'reset-' + Date.now() + '-' + i,
+        completed: false,
+        updatedAt: Date.now()
+      })));
+      renderTasks();
+      saveTasks('TODAY RESET');
+    });
+
+    // Sync Drawer Toggle
+    const syncDrawer = document.getElementById('sync-drawer');
+    document.getElementById('toggle-sync-drawer-btn').addEventListener('click', () => {
+      syncDrawer.classList.toggle('hidden');
+    });
+    document.getElementById('close-sync-drawer-btn').addEventListener('click', () => {
+      syncDrawer.classList.add('hidden');
+    });
+
+    // Export JSON Snapshot
+    document.getElementById('export-json-btn').addEventListener('click', () => {
+      const payload = {
+        exportedAt: new Date().toISOString(),
+        spaceKey: syncConfig.spaceKey,
+        tasks
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `daily-operations-ledger-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      setDrawerFeedback('Exported JSON snapshot.', false);
+      flashStatus('JSON EXPORTED');
+    });
+
+    // Import JSON Snapshot
+    document.getElementById('import-json-input').addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result || ''));
+          const importedList = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.tasks) ? parsed.tasks : null);
+          if (!importedList) {
+            throw new Error('JSON must contain an array of tasks or a "tasks" array.');
+          }
+          const now = Date.now();
+          tasks = reindexTasks(importedList.map((item, idx) => ({
+            ...normalizeTask(item, idx),
+            updatedAt: now
+          })));
+          renderTasks();
+          saveTasks('JSON IMPORTED');
+          setDrawerFeedback(`Imported ${tasks.length} tasks from JSON.`, false);
+        } catch (err) {
+          console.error('JSON import error:', err);
+          setDrawerFeedback('Import failed: ' + err.message, true);
+          updateSyncIndicator('ERROR', '#FF3B1D', 'JSON IMPORT');
+        } finally {
+          e.target.value = '';
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    // Online / Offline Listeners
     window.addEventListener('online', () => {
       updateSyncIndicator(
         cloudBridge ? 'SYNCED' : 'LOCAL-ONLY',
@@ -536,9 +1096,9 @@
 
     // Initial boot (localStorage first so UI renders instantaneously offline)
     loadSyncConfig();
-    loadLocalTasks();
+    loadTasks();
     renderTasks();
-    updateSyncIndicator('OFFLINE/QUEUED', '#F59E0B', 'LOCALSTORAGE');
+    updateSyncIndicator(navigator.onLine ? 'SYNCED' : 'OFFLINE/QUEUED', navigator.onLine ? '#22C55E' : '#F59E0B', 'LOCALSTORAGE');
   </script>
 
   <!-- ======================================================================= -->
@@ -569,11 +1129,9 @@
       try {
         return JSON.parse(cleaned);
       } catch (_) {
-        // Strip optional "const firebaseConfig =" prefix and trailing semicolon
         const stripped = cleaned
           .replace(/^(?:export\s+)?(?:const|let|var)\s+\w+\s*=\s*/i, '')
           .replace(/;\s*$/, '');
-        // Convert unquoted keys and single-quoted strings into valid JSON
         const jsonLike = stripped
           .replace(/([{,]\s*)([a-zA-Z0-9_]+)\s*:/g, '$1"$2":')
           .replace(/'([^']*)'/g, '"$1"')
@@ -672,12 +1230,10 @@
         }
       };
 
-      // Push current local tasks and merge with any existing cloud document
       await pushAll(tasks);
       setDrawerFeedback(`Connected to Firestore (${FIRESTORE_COLLECTION}/${safeSpace}) with offline cache.`, false);
     }
 
-    // Bind Sync form & buttons
     document.getElementById('firebase-config-form').addEventListener('submit', async (e) => {
       e.preventDefault();
       const rawCfg = document.getElementById('firebase-config-input').value;
@@ -746,20 +1302,20 @@
     });
 
     // Auto-connect on load using your Firebase config
-if (syncConfig.firebaseConfigRaw && syncConfig.firebaseConfigRaw.trim()) {
-  try {
-    const cfg = parseFirebaseConfigInput(syncConfig.firebaseConfigRaw);
-    if (cfg && cfg.apiKey && cfg.projectId) {
-      connectFirestoreSync(cfg, syncConfig.spaceKey).catch((err) => {
-        console.error('Auto connect failed:', err);
-        updateSyncIndicator('ERROR', '#FF3B1D', 'FIRESTORE');
-      });
+    if (syncConfig.firebaseConfigRaw && syncConfig.firebaseConfigRaw.trim()) {
+      try {
+        const cfg = parseFirebaseConfigInput(syncConfig.firebaseConfigRaw);
+        if (cfg && cfg.apiKey && cfg.projectId) {
+          connectFirestoreSync(cfg, syncConfig.spaceKey).catch(err => {
+            console.error('Auto-connect failed:', err);
+            updateSyncIndicator('ERROR', '#FF3B1D', 'FIRESTORE');
+          });
+        }
+      } catch (err) {
+        console.error('Config parse on load failed:', err);
+        updateSyncIndicator('ERROR', '#FF3B1D', 'CONFIG');
+      }
     }
-  } catch (err) {
-    console.error('Invalid saved Firebase config:', err);
-    updateSyncIndicator('ERROR', '#FF3B1D', 'CONFIG');
-  }
-}
   </script>
 </body>
 </html>

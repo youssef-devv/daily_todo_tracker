@@ -44,7 +44,6 @@
     .task-row.drag-over-bottom {
       box-shadow: inset 0 -4px 0 0 #0047FF;
     }
-    /* Custom scrollbar for clean raw-grid feel */
     ::-webkit-scrollbar {
       width: 6px;
     }
@@ -61,23 +60,151 @@
   <!-- Main Swiss Editorial Ledger Container -->
   <main class="w-full max-w-2xl bg-[#FAF9F5] border-2 border-[#111111] swiss-shadow rounded-xl overflow-hidden">
 
-    <!-- Top Metadata Strip -->
+    <!-- Top Metadata & Sync Status Strip -->
     <div class="bg-[#111111] text-[#FAF9F5] px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2 border-b-2 border-[#111111]">
       <div class="flex items-center gap-2 font-mono-code text-xs tracking-wider uppercase">
-        <span class="inline-block w-2.5 h-2.5 bg-[#FF3B1D] rounded-sm"></span>
+        <span id="sync-dot" class="inline-block w-2.5 h-2.5 bg-[#FF3B1D] rounded-sm"></span>
         <span>OPS // DAILY LEDGER</span>
+        <span id="sync-pill" class="px-1.5 py-0.5 rounded bg-white/10 text-[10px] font-bold tracking-wider text-[#FAF9F5]">
+          LOCAL-ONLY
+        </span>
       </div>
-      <div class="font-mono-code text-xs text-[#D6D3C9] tracking-wider">
-        WED · DEC 16, 2026
+
+      <div class="flex items-center gap-3">
+        <button
+          id="toggle-sync-drawer-btn"
+          type="button"
+          class="font-mono-code text-[11px] font-bold uppercase px-2.5 py-1 rounded bg-[#FAF9F5] text-[#111111] hover:bg-[#FF3B1D] hover:text-white transition-colors cursor-pointer"
+        >
+          ⚙ SYNC &amp; BACKUP
+        </button>
+        <div class="font-mono-code text-xs text-[#D6D3C9] tracking-wider">
+          WED · DEC 16, 2026
+        </div>
       </div>
     </div>
+
+    <!-- Collapsible Sync & JSON Backup Drawer -->
+    <section id="sync-drawer" aria-label="Sync and Backup Settings" class="hidden border-b-2 border-[#111111] bg-[#EAE6DC] p-4 sm:p-6 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#111111]/20 pb-3">
+        <div>
+          <p class="font-mono-code text-[10px] font-bold uppercase tracking-widest text-[#555555]">
+            [OFFLINE-FIRST + CROSS-DEVICE SYNC]
+          </p>
+          <h2 class="text-base font-extrabold uppercase tracking-tight">
+            Cloud Sync &amp; JSON Backup
+          </h2>
+        </div>
+        <div class="flex items-center gap-2">
+          <button
+            id="force-sync-btn"
+            type="button"
+            class="font-mono-code text-[11px] font-bold uppercase px-3 py-1.5 rounded-md border border-[#111111] bg-white hover:bg-[#0047FF] hover:text-white transition-colors cursor-pointer"
+          >
+            ↻ Sync Now
+          </button>
+          <button
+            id="close-sync-drawer-btn"
+            type="button"
+            class="font-mono-code text-[11px] font-bold uppercase px-2.5 py-1.5 rounded-md border border-[#111111] bg-[#111111] text-white hover:bg-[#FF3B1D] transition-colors cursor-pointer"
+          >
+            ✕
+          </button>
+        </div>
+      </div>
+
+      <!-- Sync State Summary -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 font-mono-code text-[11px]">
+        <div class="bg-[#FAF9F5] border border-[#111111] rounded-lg p-2.5">
+          <div class="text-[#666666] uppercase text-[10px]">Connection</div>
+          <div id="net-status-label" class="font-bold text-[#111111] mt-0.5">CHECKING...</div>
+        </div>
+        <div class="bg-[#FAF9F5] border border-[#111111] rounded-lg p-2.5">
+          <div class="text-[#666666] uppercase text-[10px]">Sync Engine</div>
+          <div id="engine-status-label" class="font-bold text-[#0047FF] mt-0.5">LOCALSTORAGE</div>
+        </div>
+        <div class="bg-[#FAF9F5] border border-[#111111] rounded-lg p-2.5">
+          <div class="text-[#666666] uppercase text-[10px]">Last Sync / Save</div>
+          <div id="last-sync-label" class="font-bold text-[#111111] mt-0.5">JUST NOW</div>
+        </div>
+      </div>
+
+      <!-- Firebase Config Input -->
+      <form id="firebase-config-form" class="space-y-2.5 bg-[#FAF9F5] border-2 border-[#111111] rounded-lg p-3.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <label for="firebase-config-input" class="font-mono-code text-[11px] font-bold uppercase">
+            Firebase Web Config (JSON or JS Object)
+          </label>
+          <span class="font-mono-code text-[10px] text-[#555555]">
+            Works offline via localStorage &amp; Firestore cache
+          </span>
+        </div>
+
+        <textarea
+          id="firebase-config-input"
+          rows="4"
+          placeholder='Paste firebaseConfig here, e.g. {"apiKey":"...","authDomain":"...","projectId":"...","appId":"..."}'
+          class="w-full font-mono-code text-xs bg-white border-2 border-[#111111] rounded-md p-2.5 focus:outline-none focus:ring-2 focus:ring-[#0047FF]"
+        ></textarea>
+
+        <div class="space-y-1">
+          <label for="ledger-space-input" class="block font-mono-code text-[10px] font-bold uppercase text-[#444444]">
+            Sync Room / Space Key (Use same key on Phone &amp; PC)
+          </label>
+          <input
+            id="ledger-space-input"
+            type="text"
+            value="youssef-daily-ledger"
+            class="w-full font-mono-code text-xs bg-white border border-[#111111] rounded-md px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-[#0047FF]"
+          />
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+          <button
+            type="button"
+            id="clear-firebase-btn"
+            class="font-mono-code text-[11px] font-bold uppercase px-3 py-1.5 rounded-md border border-[#111111] bg-white hover:bg-[#FF3B1D] hover:text-white transition-colors cursor-pointer"
+          >
+            Use Local-Only
+          </button>
+          <button
+            type="submit"
+            class="font-mono-code text-[11px] font-bold uppercase px-4 py-1.5 rounded-md border-2 border-[#111111] bg-[#0047FF] text-white hover:bg-[#0035C2] swiss-shadow-sm cursor-pointer"
+          >
+            Save &amp; Connect Cloud Sync
+          </button>
+        </div>
+        <p id="sync-drawer-feedback" class="font-mono-code text-[11px] text-[#0047FF] font-semibold min-h-[16px]"></p>
+      </form>
+
+      <!-- Export / Import JSON Safety Net -->
+      <div class="bg-[#FAF9F5] border-2 border-[#111111] rounded-lg p-3.5 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <p class="font-mono-code text-[11px] font-bold uppercase">JSON Snapshot Safety Net</p>
+          <p class="text-xs text-[#444444]">Export tasks to a file or import a snapshot to transfer/restore manually.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button
+            id="export-json-btn"
+            type="button"
+            class="font-mono-code text-[11px] font-bold uppercase px-3 py-2 rounded-md border border-[#111111] bg-white hover:bg-[#E6E3DA] transition-colors cursor-pointer"
+          >
+            ↓ Export JSON
+          </button>
+          <label class="font-mono-code text-[11px] font-bold uppercase px-3 py-2 rounded-md border border-[#111111] bg-[#111111] text-white hover:bg-[#FF3B1D] transition-colors cursor-pointer">
+            ↑ Import JSON
+            <input id="import-json-input" type="file" accept="application/json,.json" class="hidden" />
+          </label>
+        </div>
+      </div>
+    </section>
 
     <!-- Header & Progress Grid -->
     <header class="p-5 sm:p-7 border-b-2 border-[#111111] bg-[#FAF9F5]">
       <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-5">
         <div>
           <p class="font-mono-code text-[11px] uppercase tracking-widest text-[#555555] mb-1">
-            [EXECUTION SEQUENCE: OBLIGATION → MY STUFF → BUILDER]
+            [EXECUTION SEQUENCE: OBLIGATIONS → MY STUFF → BUILDER]
           </p>
           <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight uppercase leading-none">
             Today's Todo List
@@ -86,40 +213,50 @@
 
         <!-- Live Completion Counter Badge -->
         <div class="self-start sm:self-auto bg-[#0047FF] text-white border-2 border-[#111111] swiss-shadow-sm rounded-lg px-3.5 py-2 font-mono-code text-xs sm:text-sm font-bold flex items-center gap-2">
-          <span id="counter-text">0 / 3 DONE</span>
+          <span id="counter-text">0 / 0 DONE</span>
           <span class="text-white/70">|</span>
           <span id="percent-text">0%</span>
         </div>
       </div>
 
-      <!-- Segmented / Stark Progress Bar -->
+      <!-- Stark Progress Bar -->
       <div class="w-full h-4 bg-[#E6E3DA] border-2 border-[#111111] rounded-md overflow-hidden p-0.5">
         <div id="progress-bar" class="h-full bg-[#FF3B1D] transition-all duration-300 ease-out rounded-xs" style="width: 0%;"></div>
       </div>
     </header>
 
-    <!-- Tier Filter Bar -->
+    <!-- Tier Filter & Sort Controls Bar -->
     <div class="px-4 sm:px-6 py-3 bg-[#F0EDE4] border-b-2 border-[#111111] flex flex-wrap items-center justify-between gap-2">
       <div class="flex flex-wrap items-center gap-1.5" id="filter-buttons">
-        <button data-filter="ALL" class="filter-btn active-filter font-mono-code text-[11px] font-bold uppercase px-2.5 py-1.5 rounded-md border border-[#111111] bg-[#111111] text-white transition-colors">
+        <button data-filter="ALL" class="filter-btn font-mono-code text-[11px] font-bold uppercase px-2.5 py-1.5 rounded-md border border-[#111111] bg-[#111111] text-white transition-colors cursor-pointer">
           ALL
         </button>
-        <button data-filter="TIER 01" class="filter-btn font-mono-code text-[11px] font-bold uppercase px-2.5 py-1.5 rounded-md border border-[#111111] bg-white text-[#111111] hover:bg-[#E6E3DA] transition-colors">
+        <button data-filter="TIER 01" class="filter-btn font-mono-code text-[11px] font-bold uppercase px-2.5 py-1.5 rounded-md border border-[#111111] bg-white text-[#111111] hover:bg-[#E6E3DA] transition-colors cursor-pointer">
           [T01: OBLIGATIONS]
         </button>
-        <button data-filter="TIER 02" class="filter-btn font-mono-code text-[11px] font-bold uppercase px-2.5 py-1.5 rounded-md border border-[#111111] bg-white text-[#111111] hover:bg-[#E6E3DA] transition-colors">
+        <button data-filter="TIER 02" class="filter-btn font-mono-code text-[11px] font-bold uppercase px-2.5 py-1.5 rounded-md border border-[#111111] bg-white text-[#111111] hover:bg-[#E6E3DA] transition-colors cursor-pointer">
           [T02: MY STUFF]
         </button>
-        <button data-filter="TIER 03" class="filter-btn font-mono-code text-[11px] font-bold uppercase px-2.5 py-1.5 rounded-md border border-[#111111] bg-white text-[#111111] hover:bg-[#E6E3DA] transition-colors">
+        <button data-filter="TIER 03" class="filter-btn font-mono-code text-[11px] font-bold uppercase px-2.5 py-1.5 rounded-md border border-[#111111] bg-white text-[#111111] hover:bg-[#E6E3DA] transition-colors cursor-pointer">
           [T03: BUILDER]
         </button>
       </div>
 
       <div class="flex items-center gap-3">
-        <button id="autosort-btn" title="Snap tasks back into strict Tier 01 → Tier 02 → Tier 03 order" class="font-mono-code text-[11px] font-bold uppercase px-2.5 py-1 rounded-md border border-[#111111] bg-white hover:bg-[#0047FF] hover:text-white transition-colors cursor-pointer">
+        <button
+          id="autosort-btn"
+          type="button"
+          title="Snap tasks back into strict Tier 01 → Tier 02 → Tier 03 order"
+          class="font-mono-code text-[11px] font-bold uppercase px-2.5 py-1 rounded-md border border-[#111111] bg-white hover:bg-[#0047FF] hover:text-white transition-colors cursor-pointer"
+        >
           ⇅ Auto-Sort Tiers
         </button>
-        <button id="reset-defaults-btn" title="Restore today's default 3 tasks" class="font-mono-code text-[11px] uppercase underline decoration-1 underline-offset-2 text-[#444444] hover:text-[#FF3B1D] transition-colors py-1 cursor-pointer">
+        <button
+          id="reset-defaults-btn"
+          type="button"
+          title="Restore today's default 3 tasks"
+          class="font-mono-code text-[11px] uppercase underline decoration-1 underline-offset-2 text-[#444444] hover:text-[#FF3B1D] transition-colors py-1 cursor-pointer"
+        >
           Reset Today
         </button>
       </div>
@@ -156,7 +293,7 @@
       <!-- Tasks rendered dynamically via JavaScript -->
     </section>
 
-    <!-- Empty State Banner (hidden when tasks exist) -->
+    <!-- Empty State Banner -->
     <div id="empty-state" class="hidden p-10 text-center bg-[#FAF9F5]">
       <p class="font-mono-code text-xs uppercase tracking-widest text-[#666666] mb-1">[LEDGER CLEAR]</p>
       <p class="text-sm font-medium text-[#333333]">No tasks in this view. Add one above or switch filters.</p>
@@ -164,17 +301,17 @@
 
     <!-- Footer Status Bar -->
     <footer class="px-4 sm:px-6 py-3 bg-[#F0EDE4] border-t-2 border-[#111111] flex flex-wrap items-center justify-between gap-2 font-mono-code text-[11px] text-[#444444]">
-      <span>DRAG ⋮⋮ TO REORDER · LOCAL PERSISTENT</span>
+      <span>DRAG ⋮⋮ TO REORDER · OFFLINE-FIRST</span>
       <span id="status-message" class="text-[#0047FF] font-bold">READY FOR EXECUTION</span>
     </footer>
   </main>
 
-  <!-- Inline Edit Modal (Replaces any browser prompt/alert) -->
+  <!-- Inline Edit Modal -->
   <div id="edit-modal" class="fixed inset-0 bg-black/50 backdrop-blur-[1px] hidden items-center justify-center p-4 z-50">
     <div class="w-full max-w-md bg-[#FAF9F5] border-2 border-[#111111] swiss-shadow rounded-xl overflow-hidden">
       <div class="bg-[#111111] text-white px-4 py-2.5 flex items-center justify-between font-mono-code text-xs uppercase">
         <span>EDIT LEDGER ENTRY</span>
-        <button id="close-modal-btn" class="text-white/80 hover:text-[#FF3B1D] font-bold px-1">ESC</button>
+        <button id="close-modal-btn" type="button" class="text-white/80 hover:text-[#FF3B1D] font-bold px-1 cursor-pointer">ESC</button>
       </div>
       <form id="edit-task-form" class="p-5 space-y-4">
         <div>
@@ -190,10 +327,10 @@
           <input id="edit-task-input" type="text" required class="w-full bg-white border-2 border-[#111111] rounded-lg px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-[#FF3B1D]" />
         </div>
         <div class="flex justify-end gap-2 pt-2">
-          <button type="button" id="cancel-edit-btn" class="font-mono-code text-xs font-bold uppercase px-4 py-2.5 border-2 border-[#111111] bg-white hover:bg-[#E6E3DA] rounded-lg">
+          <button type="button" id="cancel-edit-btn" class="font-mono-code text-xs font-bold uppercase px-4 py-2.5 border-2 border-[#111111] bg-white hover:bg-[#E6E3DA] rounded-lg cursor-pointer">
             Cancel
           </button>
-          <button type="submit" class="font-mono-code text-xs font-bold uppercase px-4 py-2.5 border-2 border-[#111111] bg-[#0047FF] text-white hover:bg-[#0037C7] swiss-shadow-sm rounded-lg">
+          <button type="submit" class="font-mono-code text-xs font-bold uppercase px-4 py-2.5 border-2 border-[#111111] bg-[#0047FF] text-white hover:bg-[#0037C7] swiss-shadow-sm rounded-lg cursor-pointer">
             Save Changes
           </button>
         </div>
@@ -201,12 +338,41 @@
     </div>
   </div>
 
+  <!-- Application State, Tier Sorting, Drag/Drop, LocalStorage & Sync Engine -->
   <script>
-    // Storage key scoped to Dec 16, 2026 daily ledger
-    const STORAGE_KEY = 'swiss_daily_todo_2026_12_16_v1';
+    // =========================================================================
+    // 1. CONSTANTS & DEFAULT DATA
+    // =========================================================================
+    const STORAGE_KEY = 'swiss_daily_todo_2026_12_16_v2';
+    const SYNC_CONFIG_KEY = 'swiss_daily_todo_sync_config_v1';
 
-    // Default tasks for December 16, 2026 mapped to the user's priority tiers
-    // Tier visual metadata styling & sort rank
+    const DEFAULT_TASKS = [
+      {
+        id: 'default-t01-1',
+        text: 'Review university lecture notes & submit weekly coursework',
+        tier: 'TIER 01',
+        completed: false,
+        orderIndex: 0,
+        updatedAt: Date.now()
+      },
+      {
+        id: 'default-t02-1',
+        text: 'Daily Quran & Islamic studies reading session (30 mins)',
+        tier: 'TIER 02',
+        completed: false,
+        orderIndex: 1,
+        updatedAt: Date.now()
+      },
+      {
+        id: 'default-t03-1',
+        text: 'Ship next Builder Lane feature & update project notes',
+        tier: 'TIER 03',
+        completed: false,
+        orderIndex: 2,
+        updatedAt: Date.now()
+      }
+    ];
+
     const TIER_STYLES = {
       'TIER 01': {
         rank: 1,
@@ -229,62 +395,184 @@
     let currentFilter = 'ALL';
     let editingTaskId = null;
     let draggedTaskId = null;
-    let dropPosition = 'bottom'; // 'top' or 'bottom'
+    let dropPosition = 'bottom';
 
-    // Helper: Get numeric tier rank (1, 2, or 3)
+    // Sync runtime state
+    let syncConfig = {
+      firebaseConfigRaw: '',
+      spaceKey: 'youssef-daily-ledger'
+    };
+    let cloudBridge = null; // Initialized asynchronously if Firebase config is provided
+
+    // =========================================================================
+    // 2. TIER SORTING & NORMALIZATION HELPERS
+    // =========================================================================
     function getTierRank(tier) {
       return TIER_STYLES[tier] ? TIER_STYLES[tier].rank : 2;
     }
 
-    // Helper: Stable sort tasks by Tier 01 -> Tier 02 -> Tier 03
+    function normalizeTask(raw, idx = 0) {
+      return {
+        id: String(raw.id || ('task-' + Date.now() + '-' + idx)),
+        text: String(raw.text || '').trim(),
+        tier: TIER_STYLES[raw.tier] ? raw.tier : 'TIER 02',
+        completed: Boolean(raw.completed),
+        orderIndex: typeof raw.orderIndex === 'number' ? raw.orderIndex : idx,
+        updatedAt: typeof raw.updatedAt === 'number' ? raw.updatedAt : Date.now()
+      };
+    }
+
+    // Reassign sequential orderIndex based on current array order
+    function reindexTasks(list) {
+      return list.map((t, i) => ({ ...t, orderIndex: i }));
+    }
+
+    // Stable sort tasks strictly by Tier 01 -> Tier 02 -> Tier 03
     function sortTasksByTier(list) {
-      return list
+      const sorted = list
         .map((item, index) => ({ item, index }))
         .sort((a, b) => {
           const diff = getTierRank(a.item.tier) - getTierRank(b.item.tier);
-          return diff !== 0 ? diff : a.index - b.index;
+          if (diff !== 0) return diff;
+          const aOrd = typeof a.item.orderIndex === 'number' ? a.item.orderIndex : a.index;
+          const bOrd = typeof b.item.orderIndex === 'number' ? b.item.orderIndex : b.index;
+          return aOrd !== bOrd ? aOrd - bOrd : a.index - b.index;
         })
         .map(entry => entry.item);
+
+      return reindexTasks(sorted);
     }
 
-    // Load tasks from localStorage with safe fallback (sorted by tier on initial seed)
-    function loadTasks() {
+    // Merge incoming remote/imported tasks with local tasks using updatedAt timestamps
+    function mergeTasksByTimestamp(localList, incomingList) {
+      const map = new Map();
+      localList.forEach(item => {
+        const norm = normalizeTask(item);
+        map.set(norm.id, norm);
+      });
+
+      incomingList.forEach(raw => {
+        const incoming = normalizeTask(raw);
+        if (!incoming.text) return;
+        const existing = map.get(incoming.id);
+        if (!existing || incoming.updatedAt >= existing.updatedAt) {
+          map.set(incoming.id, incoming);
+        }
+      });
+
+      const merged = Array.from(map.values()).sort((a, b) => a.orderIndex - b.orderIndex);
+      return reindexTasks(merged);
+    }
+
+    // =========================================================================
+    // 3. LOCAL PERSISTENCE & SYNC STATUS UI
+    // =========================================================================
+    function loadSyncConfig() {
+      try {
+        const raw = localStorage.getItem(SYNC_CONFIG_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          syncConfig = {
+            firebaseConfigRaw: typeof parsed.firebaseConfigRaw === 'string' ? parsed.firebaseConfigRaw : '',
+            spaceKey: typeof parsed.spaceKey === 'string' && parsed.spaceKey.trim()
+              ? parsed.spaceKey.trim()
+              : 'youssef-daily-ledger'
+          };
+        }
+      } catch (err) {
+        console.error('Failed to load sync config:', err);
+      }
+      document.getElementById('firebase-config-input').value = syncConfig.firebaseConfigRaw;
+      document.getElementById('ledger-space-input').value = syncConfig.spaceKey;
+    }
+
+    function saveSyncConfig() {
+      try {
+        localStorage.setItem(SYNC_CONFIG_KEY, JSON.stringify(syncConfig));
+      } catch (err) {
+        console.error('Failed to save sync config:', err);
+      }
+    }
+
+    function loadLocalTasks() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
           if (Array.isArray(parsed)) {
-            tasks = parsed;
+            tasks = reindexTasks(parsed.map((t, i) => normalizeTask(t, i)));
             return;
           }
         }
       } catch (err) {
-        console.error('Failed to read localStorage:', err);
+        console.error('Failed to read tasks from localStorage:', err);
       }
-      tasks = sortTasksByTier(JSON.parse(JSON.stringify(DEFAULT_TASKS)));
-      saveTasks();
+      tasks = sortTasksByTier(DEFAULT_TASKS.map((t, i) => normalizeTask(t, i)));
+      writeLocalStorageOnly();
     }
 
-    // Persist tasks to localStorage
-    function saveTasks() {
+    function writeLocalStorageOnly() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+        setLastSyncTime('LOCAL SAVE');
       } catch (err) {
-        console.error('Failed to write localStorage:', err);
+        console.error('Failed to save tasks to localStorage:', err);
       }
     }
 
-    // Flash status text in the footer
+    // Primary persistence call: always saves locally first, then pushes to cloud if connected
+    function persistTasks(statusNote = 'SAVED OFFLINE') {
+      tasks = reindexTasks(tasks);
+      writeLocalStorageOnly();
+      flashStatus(statusNote);
+
+      if (cloudBridge && typeof cloudBridge.pushAll === 'function') {
+        updateSyncIndicator('SYNCING', '#0047FF', 'FIRESTORE (SYNCING)');
+        cloudBridge.pushAll(tasks).catch(err => {
+          console.error('Cloud push failed:', err);
+          updateSyncIndicator('QUEUED OFFLINE', '#FF3B1D', 'FIRESTORE CACHE');
+        });
+      }
+    }
+
+    function setLastSyncTime(label) {
+      const el = document.getElementById('last-sync-label');
+      if (!el) return;
+      const now = new Date();
+      const timeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      el.textContent = `${label} (${timeStr})`;
+    }
+
+    function updateSyncIndicator(pillText, dotColor, engineText) {
+      const pill = document.getElementById('sync-pill');
+      const dot = document.getElementById('sync-dot');
+      const engineLabel = document.getElementById('engine-status-label');
+      const netLabel = document.getElementById('net-status-label');
+
+      if (pill) pill.textContent = pillText;
+      if (dot) dot.style.backgroundColor = dotColor;
+      if (engineLabel && engineText) engineLabel.textContent = engineText;
+      if (netLabel) {
+        netLabel.textContent = navigator.onLine ? 'ONLINE' : 'OFFLINE';
+        netLabel.className = navigator.onLine
+          ? 'font-bold text-[#15803D] mt-0.5'
+          : 'font-bold text-[#FF3B1D] mt-0.5';
+      }
+    }
+
     function flashStatus(msg) {
       const statusEl = document.getElementById('status-message');
       statusEl.textContent = msg;
       clearTimeout(statusEl._timer);
       statusEl._timer = setTimeout(() => {
-        statusEl.textContent = 'SYNCED TO BROWSER';
-      }, 2200);
+        const modeText = cloudBridge ? 'CLOUD + LOCAL CACHE' : 'LOCALSTORAGE READY';
+        statusEl.textContent = modeText;
+      }, 2400);
     }
 
-    // Update counter badge and progress bar
+    // =========================================================================
+    // 4. PROGRESS & RENDERING ENGINE
+    // =========================================================================
     function updateProgress() {
       const total = tasks.length;
       const completed = tasks.filter(t => t.completed).length;
@@ -298,7 +586,6 @@
       bar.style.backgroundColor = pct === 100 && total > 0 ? '#0047FF' : '#FF3B1D';
     }
 
-    // Render filtered task list
     function renderTasks() {
       const listEl = document.getElementById('task-list');
       const emptyEl = document.getElementById('empty-state');
@@ -323,9 +610,9 @@
           task.completed ? 'bg-[#EFECE3]' : 'bg-[#FAF9F5] hover:bg-[#F5F2E9]'
         }`;
 
-        // Tactile drag grip handle
+        // Drag handle grip
         const dragHandle = document.createElement('div');
-        dragHandle.title = 'Drag to reorder';
+        dragHandle.title = 'Drag to reorder manually';
         dragHandle.setAttribute('aria-label', 'Drag handle');
         dragHandle.className = 'mt-0.5 sm:mt-0 px-1 py-1 text-[#777777] hover:text-[#111111] cursor-grab active:cursor-grabbing select-none shrink-0 font-mono-code text-sm font-bold leading-none';
         dragHandle.textContent = '⋮⋮';
@@ -369,10 +656,10 @@
           reorderTasks(draggedTaskId, task.id, dropPosition);
         });
 
-        // Touch drag support on grip handle for mobile/tablet screens
+        // Touch drag support on handle for mobile/tablet devices
         setupTouchReorder(dragHandle, row, task.id);
 
-        // Left side: Drag grip + Custom high-contrast checkbox + text + tier badge
+        // Checkbox + Tier + Text
         const leftWrap = document.createElement('div');
         leftWrap.className = 'flex items-start sm:items-center gap-3 flex-1 min-w-0 cursor-pointer select-none';
         leftWrap.addEventListener('click', () => toggleTask(task.id));
@@ -413,7 +700,7 @@
         leftWrap.appendChild(checkbox);
         leftWrap.appendChild(contentCol);
 
-        // Right side: Edit and Delete action buttons
+        // Edit & Delete actions
         const actionsWrap = document.createElement('div');
         actionsWrap.className = 'flex items-center gap-1.5 shrink-0';
 
@@ -449,7 +736,7 @@
       updateProgress();
     }
 
-    // Touch-based drag reordering fallback for touch screens
+    // Touch drag reordering for touchscreens
     function setupTouchReorder(handleEl, rowEl, sourceId) {
       let touchTargetId = null;
       let touchPos = 'bottom';
@@ -491,7 +778,9 @@
       });
     }
 
-    // Manually move dragged task before or after target task
+    // =========================================================================
+    // 5. TASK MUTATIONS (AUTO TIER PLACEMENT + MANUAL REORDER)
+    // =========================================================================
     function reorderTasks(sourceId, targetId, position) {
       const fromIndex = tasks.findIndex(t => t.id === sourceId);
       if (fromIndex === -1) return;
@@ -505,34 +794,37 @@
         tasks.splice(toIndex, 0, movedItem);
       }
 
-      saveTasks();
+      const now = Date.now();
+      movedItem.updatedAt = now;
+      tasks = reindexTasks(tasks);
+      persistTasks('CUSTOM ORDER SAVED');
       renderTasks();
-      flashStatus('CUSTOM ORDER SAVED');
     }
 
-    // Toggle task completion state
     function toggleTask(id) {
-      tasks = tasks.map(t => (t.id === id ? { ...t, completed: !t.completed } : t));
-      saveTasks();
+      const now = Date.now();
+      tasks = tasks.map(t => (t.id === id ? { ...t, completed: !t.completed, updatedAt: now } : t));
+      persistTasks('STATUS UPDATED');
       renderTasks();
-      flashStatus('STATUS UPDATED');
     }
 
-    // Add a new task and automatically insert at the bottom of its tier group
     function addTask(text, tier) {
       const trimmed = text.trim();
       if (!trimmed) return;
-      const targetTier = tier || 'TIER 02';
+      const targetTier = TIER_STYLES[tier] ? tier : 'TIER 02';
       const targetRank = getTierRank(targetTier);
+      const now = Date.now();
 
       const newTask = {
-        id: 'task-' + Date.now(),
+        id: 'task-' + now + '-' + Math.random().toString(36).slice(2, 6),
         text: trimmed,
         tier: targetTier,
-        completed: false
+        completed: false,
+        orderIndex: tasks.length,
+        updatedAt: now
       };
 
-      // Find the insertion index right after the last item of the same or higher priority tier
+      // Automatically insert at the end of the selected tier group (Tier 01 -> Tier 02 -> Tier 03)
       let insertIndex = tasks.length;
       for (let i = 0; i < tasks.length; i++) {
         if (getTierRank(tasks[i].tier) > targetRank) {
@@ -542,43 +834,18 @@
       }
 
       tasks.splice(insertIndex, 0, newTask);
-      saveTasks();
+      tasks = reindexTasks(tasks);
+      persistTasks(`ADDED TO ${targetTier}`);
       renderTasks();
-      flashStatus(`INSERTED IN ${targetTier}`);
     }
 
-    // Toggle task completion state
-    function toggleTask(id) {
-      tasks = tasks.map(t => (t.id === id ? { ...t, completed: !t.completed } : t));
-      saveTasks();
-      renderTasks();
-      flashStatus('STATUS UPDATED');
-    }
-
-    // Add a new task
-    function addTask(text, tier) {
-      const trimmed = text.trim();
-      if (!trimmed) return;
-      tasks.push({
-        id: 'task-' + Date.now(),
-        text: trimmed,
-        tier: tier || 'TIER 02',
-        completed: false
-      });
-      saveTasks();
-      renderTasks();
-      flashStatus('TASK ADDED');
-    }
-
-    // Delete a task
     function deleteTask(id) {
       tasks = tasks.filter(t => t.id !== id);
-      saveTasks();
+      tasks = reindexTasks(tasks);
+      persistTasks('TASK REMOVED');
       renderTasks();
-      flashStatus('TASK REMOVED');
     }
 
-    // Open inline edit modal
     function openEditModal(id) {
       const task = tasks.find(t => t.id === id);
       if (!task) return;
@@ -592,7 +859,6 @@
       document.getElementById('edit-task-input').focus();
     }
 
-    // Close inline edit modal
     function closeEditModal() {
       editingTaskId = null;
       const modal = document.getElementById('edit-modal');
@@ -600,7 +866,83 @@
       modal.classList.remove('flex');
     }
 
-    // Event bindings
+    // =========================================================================
+    // 6. EXPORT / IMPORT JSON BACKUP
+    // =========================================================================
+    function exportTasksJson() {
+      const payload = {
+        exportedAt: new Date().toISOString(),
+        spaceKey: syncConfig.spaceKey,
+        tasks
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `daily-operations-ledger-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+      flashStatus('JSON EXPORTED');
+    }
+
+    function importTasksJson(file) {
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result || '{}'));
+          const importedArray = Array.isArray(parsed)
+            ? parsed
+            : (Array.isArray(parsed.tasks) ? parsed.tasks : null);
+
+          if (!importedArray) {
+            setDrawerFeedback('Invalid JSON format: expected a task list.', true);
+            return;
+          }
+
+          const now = Date.now();
+          const stamped = importedArray.map((item, idx) => ({
+            ...normalizeTask(item, idx),
+            updatedAt: now
+          }));
+
+          tasks = mergeTasksByTimestamp(tasks, stamped);
+          persistTasks('IMPORTED JSON BACKUP');
+          renderTasks();
+          setDrawerFeedback(`Imported ${stamped.length} tasks and saved locally.`, false);
+        } catch (err) {
+          setDrawerFeedback('Could not parse JSON file.', true);
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function setDrawerFeedback(msg, isError = false) {
+      const el = document.getElementById('sync-drawer-feedback');
+      if (!el) return;
+      el.textContent = msg;
+      el.className = isError
+        ? 'font-mono-code text-[11px] text-[#FF3B1D] font-semibold min-h-[16px]'
+        : 'font-mono-code text-[11px] text-[#0047FF] font-semibold min-h-[16px]';
+    }
+
+    // =========================================================================
+    // 7. EVENT LISTENERS
+    // =========================================================================
+    document.getElementById('toggle-sync-drawer-btn').addEventListener('click', () => {
+      document.getElementById('sync-drawer').classList.toggle('hidden');
+      updateSyncIndicator(
+        cloudBridge ? (navigator.onLine ? 'CLOUD SYNC' : 'OFFLINE CACHE') : 'LOCAL-ONLY',
+        cloudBridge ? (navigator.onLine ? '#22C55E' : '#FF3B1D') : '#F59E0B',
+        cloudBridge ? 'FIRESTORE + LOCAL' : 'LOCALSTORAGE'
+      );
+    });
+
+    document.getElementById('close-sync-drawer-btn').addEventListener('click', () => {
+      document.getElementById('sync-drawer').classList.add('hidden');
+    });
+
     document.getElementById('add-task-form').addEventListener('submit', (e) => {
       e.preventDefault();
       const input = document.getElementById('new-task-input');
@@ -617,12 +959,14 @@
       if (!updatedText) return;
 
       const existing = tasks.find(t => t.id === editingTaskId);
-      const tierChanged = existing && existing.tier !== updatedTier;
+      if (!existing) return;
+
+      const now = Date.now();
+      const tierChanged = existing.tier !== updatedTier;
 
       if (tierChanged) {
-        // Remove and re-insert into the bottom of its new tier group
         tasks = tasks.filter(t => t.id !== editingTaskId);
-        const movedTask = { ...existing, text: updatedText, tier: updatedTier };
+        const movedTask = { ...existing, text: updatedText, tier: updatedTier, updatedAt: now };
         const targetRank = getTierRank(updatedTier);
         let insertIndex = tasks.length;
         for (let i = 0; i < tasks.length; i++) {
@@ -634,14 +978,14 @@
         tasks.splice(insertIndex, 0, movedTask);
       } else {
         tasks = tasks.map(t =>
-          t.id === editingTaskId ? { ...t, text: updatedText, tier: updatedTier } : t
+          t.id === editingTaskId ? { ...t, text: updatedText, tier: updatedTier, updatedAt: now } : t
         );
       }
 
-      saveTasks();
+      tasks = reindexTasks(tasks);
+      persistTasks(tierChanged ? `MOVED TO ${updatedTier}` : 'ENTRY UPDATED');
       renderTasks();
       closeEditModal();
-      flashStatus(tierChanged ? `MOVED TO ${updatedTier}` : 'ENTRY UPDATED');
     });
 
     document.getElementById('cancel-edit-btn').addEventListener('click', closeEditModal);
@@ -651,15 +995,13 @@
       if (e.key === 'Escape') closeEditModal();
     });
 
-    // Auto-sort button to snap back into strict Tier 01 -> Tier 02 -> Tier 03 order
     document.getElementById('autosort-btn').addEventListener('click', () => {
-      tasks = sortTasksByTier(tasks);
-      saveTasks();
+      const now = Date.now();
+      tasks = sortTasksByTier(tasks).map(t => ({ ...t, updatedAt: now }));
+      persistTasks('SORTED TIER 01 → 02 → 03');
       renderTasks();
-      flashStatus('SORTED TIER 01 → 02 → 03');
     });
 
-    // Tier filter buttons
     document.querySelectorAll('.filter-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         currentFilter = btn.dataset.filter;
@@ -673,17 +1015,266 @@
       });
     });
 
-    // Reset to today's default 3 items
     document.getElementById('reset-defaults-btn').addEventListener('click', () => {
-      tasks = sortTasksByTier(JSON.parse(JSON.stringify(DEFAULT_TASKS)));
-      saveTasks();
+      const now = Date.now();
+      tasks = sortTasksByTier(
+        DEFAULT_TASKS.map((t, i) => ({ ...normalizeTask(t, i), updatedAt: now }))
+      );
+      persistTasks('RESTORED DEFAULT LIST');
       renderTasks();
-      flashStatus('RESTORED DEFAULT LIST');
     });
 
-    // Initialize on load
-    loadTasks();
+    document.getElementById('export-json-btn').addEventListener('click', exportTasksJson);
+
+    document.getElementById('import-json-input').addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (file) importTasksJson(file);
+      e.target.value = '';
+    });
+
+    // React when another browser tab updates localStorage
+    window.addEventListener('storage', (e) => {
+      if (e.key === STORAGE_KEY && e.newValue) {
+        try {
+          const parsed = JSON.parse(e.newValue);
+          if (Array.isArray(parsed)) {
+            tasks = mergeTasksByTimestamp(tasks, parsed);
+            renderTasks();
+            setLastSyncTime('TAB SYNC');
+          }
+        } catch (err) {
+          console.error('Storage event parse error:', err);
+        }
+      }
+    });
+
+    window.addEventListener('online', () => {
+      updateSyncIndicator(
+        cloudBridge ? 'CLOUD SYNC' : 'LOCAL-ONLY',
+        cloudBridge ? '#22C55E' : '#F59E0B',
+        cloudBridge ? 'FIRESTORE + LOCAL' : 'LOCALSTORAGE'
+      );
+      if (cloudBridge && typeof cloudBridge.pushAll === 'function') {
+        cloudBridge.pushAll(tasks).catch(() => {});
+      }
+      flashStatus('BACK ONLINE');
+    });
+
+    window.addEventListener('offline', () => {
+      updateSyncIndicator(
+        cloudBridge ? 'OFFLINE CACHE' : 'LOCAL-ONLY',
+        '#FF3B1D',
+        cloudBridge ? 'FIRESTORE OFFLINE' : 'LOCALSTORAGE'
+      );
+      flashStatus('OFFLINE MODE ACTIVE');
+    });
+
+    // Initial boot (localStorage first so UI renders instantaneously offline)
+    loadSyncConfig();
+    loadLocalTasks();
     renderTasks();
+    updateSyncIndicator('LOCAL-ONLY', '#F59E0B', 'LOCALSTORAGE');
+  </script>
+
+  <!-- ======================================================================= -->
+  <!-- 8. OPTIONAL FIREBASE FIRESTORE OFFLINE-FIRST SYNC MODULE                -->
+  <!-- ======================================================================= -->
+  <script type="module">
+    import { initializeApp, getApps, deleteApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import {
+      getFirestore,
+      initializeFirestore,
+      persistentLocalCache,
+      persistentMultipleTabManager,
+      doc,
+      setDoc,
+      onSnapshot
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    let activeUnsubscribe = null;
+    let activeAppInstance = null;
+
+    // Parse either strict JSON or a JS object literal pasted from Firebase Console
+    function parseFirebaseConfigInput(rawText) {
+      const cleaned = rawText.trim();
+      if (!cleaned) return null;
+
+      try {
+        return JSON.parse(cleaned);
+      } catch (_) {
+        // Strip optional "const firebaseConfig =" prefix and trailing semicolon
+        const stripped = cleaned
+          .replace(/^(?:export\s+)?(?:const|let|var)\s+\w+\s*=\s*/i, '')
+          .replace(/;\s*$/, '');
+        // Convert unquoted keys and single-quoted strings into valid JSON
+        const jsonLike = stripped
+          .replace(/([{,]\s*)([a-zA-Z0-9_]+)\s*:/g, '$1"$2":')
+          .replace(/'([^']*)'/g, '"$1"')
+          .replace(/,\s*([}\]])/g, '$1');
+        return JSON.parse(jsonLike);
+      }
+    }
+
+    async function connectFirestoreSync(configObj, spaceKey) {
+      if (activeUnsubscribe) {
+        activeUnsubscribe();
+        activeUnsubscribe = null;
+      }
+
+      if (activeAppInstance) {
+        try {
+          await deleteApp(activeAppInstance);
+        } catch (_) {}
+        activeAppInstance = null;
+      }
+
+      const safeSpace = (spaceKey || 'youssef-daily-ledger').replace(/[^a-zA-Z0-9_-]/g, '_');
+      const appName = 'ledger-sync-' + Date.now();
+      activeAppInstance = initializeApp(configObj, appName);
+
+      // Enable persistent local cache across multiple tabs/windows
+      const db = initializeFirestore(activeAppInstance, {
+        localCache: persistentLocalCache({
+          tabManager: persistentMultipleTabManager()
+        })
+      });
+
+      const ledgerDocRef = doc(db, 'daily_ledgers', safeSpace);
+
+      async function pushAll(currentTasks) {
+        await setDoc(ledgerDocRef, {
+          spaceKey: safeSpace,
+          updatedAt: Date.now(),
+          tasks: currentTasks
+        }, { merge: true });
+        setLastSyncTime('CLOUD PUSH');
+        updateSyncIndicator(
+          navigator.onLine ? 'CLOUD SYNC' : 'OFFLINE CACHE',
+          navigator.onLine ? '#22C55E' : '#FF3B1D',
+          'FIRESTORE + LOCAL'
+        );
+      }
+
+      // Listen to real-time updates (including local cache writes while offline)
+      activeUnsubscribe = onSnapshot(
+        ledgerDocRef,
+        { includeMetadataChanges: true },
+        (snap) => {
+          if (!snap.exists()) return;
+          const data = snap.data() || {};
+          if (Array.isArray(data.tasks)) {
+            const merged = mergeTasksByTimestamp(tasks, data.tasks);
+            const changed = JSON.stringify(merged) !== JSON.stringify(tasks);
+            if (changed) {
+              tasks = merged;
+              writeLocalStorageOnly();
+              renderTasks();
+              flashStatus('SYNCED FROM CLOUD');
+            }
+          }
+
+          const fromCache = snap.metadata.fromCache;
+          updateSyncIndicator(
+            fromCache ? 'OFFLINE CACHE' : 'CLOUD SYNC',
+            fromCache ? '#FF3B1D' : '#22C55E',
+            'FIRESTORE + LOCAL'
+          );
+          setLastSyncTime(fromCache ? 'CACHE' : 'LIVE CLOUD');
+        },
+        (err) => {
+          console.error('Firestore snapshot error:', err);
+          setDrawerFeedback('Firestore sync error: ' + err.message, true);
+          updateSyncIndicator('SYNC ERROR', '#FF3B1D', 'FIRESTORE');
+        }
+      );
+
+      cloudBridge = {
+        pushAll,
+        forceSync: async () => {
+          await pushAll(tasks);
+        }
+      };
+
+      // Immediately push current local tasks so both devices converge
+      await pushAll(tasks);
+      setDrawerFeedback(`Connected to Firestore space "${safeSpace}" with offline cache.`, false);
+    }
+
+    // Bind Sync form & buttons
+    document.getElementById('firebase-config-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const rawCfg = document.getElementById('firebase-config-input').value;
+      const spaceKey = document.getElementById('ledger-space-input').value.trim() || 'youssef-daily-ledger';
+
+      let parsedCfg = null;
+      try {
+        parsedCfg = parseFirebaseConfigInput(rawCfg);
+      } catch (err) {
+        setDrawerFeedback('Could not parse Firebase config. Check syntax and try again.', true);
+        return;
+      }
+
+      if (!parsedCfg || !parsedCfg.apiKey || !parsedCfg.projectId) {
+        setDrawerFeedback('Firebase config must include at least apiKey and projectId.', true);
+        return;
+      }
+
+      syncConfig = { firebaseConfigRaw: rawCfg, spaceKey };
+      saveSyncConfig();
+      setDrawerFeedback('Connecting to Firestore...', false);
+
+      try {
+        await connectFirestoreSync(parsedCfg, spaceKey);
+      } catch (err) {
+        setDrawerFeedback('Connection failed: ' + err.message, true);
+      }
+    });
+
+    document.getElementById('clear-firebase-btn').addEventListener('click', async () => {
+      if (activeUnsubscribe) {
+        activeUnsubscribe();
+        activeUnsubscribe = null;
+      }
+      if (activeAppInstance) {
+        try {
+          await deleteApp(activeAppInstance);
+        } catch (_) {}
+        activeAppInstance = null;
+      }
+      cloudBridge = null;
+      syncConfig.firebaseConfigRaw = '';
+      document.getElementById('firebase-config-input').value = '';
+      saveSyncConfig();
+      updateSyncIndicator('LOCAL-ONLY', '#F59E0B', 'LOCALSTORAGE');
+      setDrawerFeedback('Switched to Local-Only mode (localStorage).', false);
+      flashStatus('LOCAL-ONLY MODE');
+    });
+
+    document.getElementById('force-sync-btn').addEventListener('click', async () => {
+      writeLocalStorageOnly();
+      if (cloudBridge && typeof cloudBridge.forceSync === 'function') {
+        try {
+          await cloudBridge.forceSync();
+          setDrawerFeedback('Manual sync completed.', false);
+        } catch (err) {
+          setDrawerFeedback('Saved locally; cloud sync pending: ' + err.message, true);
+        }
+      } else {
+        setDrawerFeedback('Saved locally in browser storage (no cloud config set).', false);
+      }
+    });
+
+    // Auto-connect on load if a valid Firebase config is already stored
+    if (syncConfig.firebaseConfigRaw && syncConfig.firebaseConfigRaw.trim()) {
+      try {
+        const cfg = parseFirebaseConfigInput(syncConfig.firebaseConfigRaw);
+        if (cfg && cfg.apiKey && cfg.projectId) {
+          connectFirestoreSync(cfg, syncConfig.spaceKey).catch(err => {
+            console.error('Auto-connect failed:', err);
+          });
+        }
+      } catch (_) {}
+    }
   </script>
 </body>
 </html>

@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Daily Operations Ledger — Dec 16, 2026</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #F4F2EC;
+      color: #111111;
+      background-image:
+        linear-gradient(to right, rgba(17, 17, 17, 0.05) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(17, 17, 17, 0.05) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+    .font-mono-code {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .swiss-shadow {
+      box-shadow: 5px 5px 0px #111111;
+    }
+    .swiss-shadow-sm {
+      box-shadow: 3px 3px 0px #111111;
+    }
+    .swiss-shadow-active:active {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0px #111111;
+    }
+    .task-row {
+      transition: background-color 0.15s ease, transform 0.12s ease;
+    }
+    .task-row.dragging {
+      opacity: 0.45;
+      background-color: #E6E3DA;
+    }
+    .task-row.drag-over-top {
+      box-shadow: inset 0 4px 0 0 #0047FF;
+    }
+    .task-row.drag-over-bottom {
+      box-shadow: inset 0 -4px 0 0 #0047FF;
+    }
+    /* Custom scrollbar for clean raw-grid feel */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F4F2EC;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #111111;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4 sm:p-6 md:p-10 selection:bg-[#FF3B1D] selection:text-white">
+
+  <!-- Main Swiss Editorial Ledger Container -->
+  <main class="w-full max-w-2xl bg-[#FAF9F5] border-2 border-[#111111] swiss-shadow rounded-xl overflow-hidden">
+
+    <!-- Top Metadata Strip -->
+    <div class="bg-[#111111] text-[#FAF9F5] px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2 border-b-2 border-[#111111]">
+      <div class="flex items-center gap-2 font-mono-code text-xs tracking-wider uppercase">
+        <span class="inline-block w-2.5 h-2.5 bg-[#FF3B1D] rounded-sm"></span>
+        <span>OPS // DAILY LEDGER</span>
+      </div>
+      <div class="font-mono-code text-xs text-[#D6D3C9] tracking-wider">
+        WED · DEC 16, 2026
+      </div>
+    </div>
+
+    <!-- Header & Progress Grid -->
+    <header class="p-5 sm:p-7 border-b-2 border-[#111111] bg-[#FAF9F5]">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-5">
+        <div>
+          <p class="font-mono-code text-[11px] uppercase tracking-widest text-[#555555] mb-1">
+            [EXECUTION SEQUENCE: OBLIGATION → MY STUFF → BUILDER]
+          </p>
+          <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight uppercase leading-none">
+            Today's Todo List
+          </h1>
+        </div>
+
+        <!-- Live Completion Counter Badge -->
+        <div class="self-start sm:self-auto bg-[#0047FF] text-white border-2 border-[#111111] swiss-shadow-sm rounded-lg px-3.5 py-2 font-mono-code text-xs sm:text-sm font-bold flex items-center gap-2">
+          <span id="counter-text">0 / 3 DONE</span>
+          <span class="text-white/70">|</span>
+          <span id="percent-text">0%</span>
+        </div>
+      </div>
+
+      <!-- Segmented / Stark Progress Bar -->
+      <div class="w-full h-4 bg-[#E6E3DA] border-2 border-[#111111] rounded-md overflow-hidden p-0.5">
+        <div id="progress-bar" class="h-full bg-[#FF3B1D] transition-all duration-300 ease-out rounded-xs" style="width: 0%;"></div>
+      </div>
+    </header>
+
+    <!-- Tier Filter Bar -->
+    <div class="px-4 sm:px-6 py-3 bg-[#F0EDE4] border-b-2 border-[#111111] flex flex-wrap items-center justify-between gap-2">
+      <div class="flex flex-wrap items-center gap-1.5" id="filter-buttons">
+        <button data-filter="ALL" class="filter-btn active-filter font-mono-code text-[11px] font-bold uppercase px-2.5 py-1.5 rounded-md border border-[#111111] bg-[#111111] text-white transition-colors">
+          ALL
+        </button>
+        <button data-filter="TIER 01" class="filter-btn font-mono-code text-[11px] font-bold uppercase px-2.5 py-1.5 rounded-md border border-[#111111] bg-white text-[#111111] hover:bg-[#E6E3DA] transition-colors">
+          [T01: OBLIGATIONS]
+        </button>
+        <button data-filter="TIER 02" class="filter-btn font-mono-code text-[11px] font-bold uppercase px-2.5 py-1.5 rounded-md border border-[#111111] bg-white text-[#111111] hover:bg-[#E6E3DA] transition-colors">
+          [T02: MY STUFF]
+        </button>
+        <button data-filter="TIER 03" class="filter-btn font-mono-code text-[11px] font-bold uppercase px-2.5 py-1.5 rounded-md border border-[#111111] bg-white text-[#111111] hover:bg-[#E6E3DA] transition-colors">
+          [T03: BUILDER]
+        </button>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <button id="autosort-btn" title="Snap tasks back into strict Tier 01 → Tier 02 → Tier 03 order" class="font-mono-code text-[11px] font-bold uppercase px-2.5 py-1 rounded-md border border-[#111111] bg-white hover:bg-[#0047FF] hover:text-white transition-colors cursor-pointer">
+          ⇅ Auto-Sort Tiers
+        </button>
+        <button id="reset-defaults-btn" title="Restore today's default 3 tasks" class="font-mono-code text-[11px] uppercase underline decoration-1 underline-offset-2 text-[#444444] hover:text-[#FF3B1D] transition-colors py-1 cursor-pointer">
+          Reset Today
+        </button>
+      </div>
+    </div>
+
+    <!-- Add New Task Form -->
+    <form id="add-task-form" class="p-4 sm:p-6 border-b-2 border-[#111111] bg-[#FAF9F5]">
+      <div class="flex flex-col sm:flex-row gap-2.5">
+        <select id="tier-select" aria-label="Priority Tier" class="font-mono-code text-xs font-bold uppercase bg-white border-2 border-[#111111] rounded-lg px-3 py-3 focus:outline-none focus:ring-2 focus:ring-[#0047FF] cursor-pointer">
+          <option value="TIER 01">[TIER 01: OBLIGATIONS]</option>
+          <option value="TIER 02" selected>[TIER 02: MY STUFF]</option>
+          <option value="TIER 03">[TIER 03: BUILDER]</option>
+        </select>
+
+        <input
+          id="new-task-input"
+          type="text"
+          placeholder="Add task to today's ledger..."
+          required
+          class="flex-1 bg-white border-2 border-[#111111] rounded-lg px-3.5 py-3 text-sm font-medium placeholder:text-[#777777] focus:outline-none focus:ring-2 focus:ring-[#FF3B1D]"
+        />
+
+        <button
+          type="submit"
+          class="bg-[#FF3B1D] hover:bg-[#E22E12] text-white font-mono-code text-xs font-bold uppercase tracking-wider px-5 py-3 border-2 border-[#111111] swiss-shadow-sm swiss-shadow-active rounded-lg transition-all cursor-pointer whitespace-nowrap"
+        >
+          + ADD ITEM
+        </button>
+      </div>
+    </form>
+
+    <!-- Task List Container -->
+    <section aria-label="Task List" class="divide-y-2 divide-[#111111] bg-[#FAF9F5]" id="task-list">
+      <!-- Tasks rendered dynamically via JavaScript -->
+    </section>
+
+    <!-- Empty State Banner (hidden when tasks exist) -->
+    <div id="empty-state" class="hidden p-10 text-center bg-[#FAF9F5]">
+      <p class="font-mono-code text-xs uppercase tracking-widest text-[#666666] mb-1">[LEDGER CLEAR]</p>
+      <p class="text-sm font-medium text-[#333333]">No tasks in this view. Add one above or switch filters.</p>
+    </div>
+
+    <!-- Footer Status Bar -->
+    <footer class="px-4 sm:px-6 py-3 bg-[#F0EDE4] border-t-2 border-[#111111] flex flex-wrap items-center justify-between gap-2 font-mono-code text-[11px] text-[#444444]">
+      <span>DRAG ⋮⋮ TO REORDER · LOCAL PERSISTENT</span>
+      <span id="status-message" class="text-[#0047FF] font-bold">READY FOR EXECUTION</span>
+    </footer>
+  </main>
+
+  <!-- Inline Edit Modal (Replaces any browser prompt/alert) -->
+  <div id="edit-modal" class="fixed inset-0 bg-black/50 backdrop-blur-[1px] hidden items-center justify-center p-4 z-50">
+    <div class="w-full max-w-md bg-[#FAF9F5] border-2 border-[#111111] swiss-shadow rounded-xl overflow-hidden">
+      <div class="bg-[#111111] text-white px-4 py-2.5 flex items-center justify-between font-mono-code text-xs uppercase">
+        <span>EDIT LEDGER ENTRY</span>
+        <button id="close-modal-btn" class="text-white/80 hover:text-[#FF3B1D] font-bold px-1">ESC</button>
+      </div>
+      <form id="edit-task-form" class="p-5 space-y-4">
+        <div>
+          <label class="block font-mono-code text-[11px] font-bold uppercase mb-1.5">Priority Tier</label>
+          <select id="edit-tier-select" class="w-full font-mono-code text-xs font-bold uppercase bg-white border-2 border-[#111111] rounded-lg px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-[#0047FF]">
+            <option value="TIER 01">[TIER 01: OBLIGATIONS]</option>
+            <option value="TIER 02">[TIER 02: MY STUFF]</option>
+            <option value="TIER 03">[TIER 03: BUILDER]</option>
+          </select>
+        </div>
+        <div>
+          <label class="block font-mono-code text-[11px] font-bold uppercase mb-1.5">Task Description</label>
+          <input id="edit-task-input" type="text" required class="w-full bg-white border-2 border-[#111111] rounded-lg px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-[#FF3B1D]" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" id="cancel-edit-btn" class="font-mono-code text-xs font-bold uppercase px-4 py-2.5 border-2 border-[#111111] bg-white hover:bg-[#E6E3DA] rounded-lg">
+            Cancel
+          </button>
+          <button type="submit" class="font-mono-code text-xs font-bold uppercase px-4 py-2.5 border-2 border-[#111111] bg-[#0047FF] text-white hover:bg-[#0037C7] swiss-shadow-sm rounded-lg">
+            Save Changes
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // Storage key scoped to Dec 16, 2026 daily ledger
+    const STORAGE_KEY = 'swiss_daily_todo_2026_12_16_v1';
+
+    // Default tasks for December 16, 2026 mapped to the user's priority tiers
+    // Tier visual metadata styling & sort rank
+    const TIER_STYLES = {
+      'TIER 01': {
+        rank: 1,
+        label: '[TIER 01: OBLIGATIONS]',
+        badgeClass: 'bg-[#111111] text-white border-[#111111]'
+      },
+      'TIER 02': {
+        rank: 2,
+        label: '[TIER 02: MY STUFF]',
+        badgeClass: 'bg-[#FF3B1D] text-white border-[#111111]'
+      },
+      'TIER 03': {
+        rank: 3,
+        label: '[TIER 03: BUILDER]',
+        badgeClass: 'bg-[#0047FF] text-white border-[#111111]'
+      }
+    };
+
+    let tasks = [];
+    let currentFilter = 'ALL';
+    let editingTaskId = null;
+    let draggedTaskId = null;
+    let dropPosition = 'bottom'; // 'top' or 'bottom'
+
+    // Helper: Get numeric tier rank (1, 2, or 3)
+    function getTierRank(tier) {
+      return TIER_STYLES[tier] ? TIER_STYLES[tier].rank : 2;
+    }
+
+    // Helper: Stable sort tasks by Tier 01 -> Tier 02 -> Tier 03
+    function sortTasksByTier(list) {
+      return list
+        .map((item, index) => ({ item, index }))
+        .sort((a, b) => {
+          const diff = getTierRank(a.item.tier) - getTierRank(b.item.tier);
+          return diff !== 0 ? diff : a.index - b.index;
+        })
+        .map(entry => entry.item);
+    }
+
+    // Load tasks from localStorage with safe fallback (sorted by tier on initial seed)
+    function loadTasks() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) {
+            tasks = parsed;
+            return;
+          }
+        }
+      } catch (err) {
+        console.error('Failed to read localStorage:', err);
+      }
+      tasks = sortTasksByTier(JSON.parse(JSON.stringify(DEFAULT_TASKS)));
+      saveTasks();
+    }
+
+    // Persist tasks to localStorage
+    function saveTasks() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+      } catch (err) {
+        console.error('Failed to write localStorage:', err);
+      }
+    }
+
+    // Flash status text in the footer
+    function flashStatus(msg) {
+      const statusEl = document.getElementById('status-message');
+      statusEl.textContent = msg;
+      clearTimeout(statusEl._timer);
+      statusEl._timer = setTimeout(() => {
+        statusEl.textContent = 'SYNCED TO BROWSER';
+      }, 2200);
+    }
+
+    // Update counter badge and progress bar
+    function updateProgress() {
+      const total = tasks.length;
+      const completed = tasks.filter(t => t.completed).length;
+      const pct = total === 0 ? 0 : Math.round((completed / total) * 100);
+
+      document.getElementById('counter-text').textContent = `${completed} / ${total} DONE`;
+      document.getElementById('percent-text').textContent = `${pct}%`;
+
+      const bar = document.getElementById('progress-bar');
+      bar.style.width = `${pct}%`;
+      bar.style.backgroundColor = pct === 100 && total > 0 ? '#0047FF' : '#FF3B1D';
+    }
+
+    // Render filtered task list
+    function renderTasks() {
+      const listEl = document.getElementById('task-list');
+      const emptyEl = document.getElementById('empty-state');
+      listEl.innerHTML = '';
+
+      const visibleTasks = currentFilter === 'ALL'
+        ? tasks
+        : tasks.filter(t => t.tier === currentFilter);
+
+      if (visibleTasks.length === 0) {
+        emptyEl.classList.remove('hidden');
+      } else {
+        emptyEl.classList.add('hidden');
+      }
+
+      visibleTasks.forEach((task, idx) => {
+        const tierMeta = TIER_STYLES[task.tier] || TIER_STYLES['TIER 02'];
+        const row = document.createElement('div');
+        row.dataset.id = task.id;
+        row.draggable = true;
+        row.className = `task-row group flex items-start sm:items-center justify-between gap-2.5 p-4 sm:px-6 sm:py-4 ${
+          task.completed ? 'bg-[#EFECE3]' : 'bg-[#FAF9F5] hover:bg-[#F5F2E9]'
+        }`;
+
+        // Tactile drag grip handle
+        const dragHandle = document.createElement('div');
+        dragHandle.title = 'Drag to reorder';
+        dragHandle.setAttribute('aria-label', 'Drag handle');
+        dragHandle.className = 'mt-0.5 sm:mt-0 px-1 py-1 text-[#777777] hover:text-[#111111] cursor-grab active:cursor-grabbing select-none shrink-0 font-mono-code text-sm font-bold leading-none';
+        dragHandle.textContent = '⋮⋮';
+
+        // HTML5 Drag & Drop handlers
+        row.addEventListener('dragstart', (e) => {
+          draggedTaskId = task.id;
+          row.classList.add('dragging');
+          if (e.dataTransfer) {
+            e.dataTransfer.effectAllowed = 'move';
+            e.dataTransfer.setData('text/plain', task.id);
+          }
+        });
+
+        row.addEventListener('dragend', () => {
+          draggedTaskId = null;
+          document.querySelectorAll('.task-row').forEach(r => {
+            r.classList.remove('dragging', 'drag-over-top', 'drag-over-bottom');
+          });
+        });
+
+        row.addEventListener('dragover', (e) => {
+          e.preventDefault();
+          if (!draggedTaskId || draggedTaskId === task.id) return;
+          const rect = row.getBoundingClientRect();
+          const midpoint = rect.top + rect.height / 2;
+          dropPosition = e.clientY < midpoint ? 'top' : 'bottom';
+
+          row.classList.remove('drag-over-top', 'drag-over-bottom');
+          row.classList.add(dropPosition === 'top' ? 'drag-over-top' : 'drag-over-bottom');
+        });
+
+        row.addEventListener('dragleave', () => {
+          row.classList.remove('drag-over-top', 'drag-over-bottom');
+        });
+
+        row.addEventListener('drop', (e) => {
+          e.preventDefault();
+          row.classList.remove('drag-over-top', 'drag-over-bottom');
+          if (!draggedTaskId || draggedTaskId === task.id) return;
+          reorderTasks(draggedTaskId, task.id, dropPosition);
+        });
+
+        // Touch drag support on grip handle for mobile/tablet screens
+        setupTouchReorder(dragHandle, row, task.id);
+
+        // Left side: Drag grip + Custom high-contrast checkbox + text + tier badge
+        const leftWrap = document.createElement('div');
+        leftWrap.className = 'flex items-start sm:items-center gap-3 flex-1 min-w-0 cursor-pointer select-none';
+        leftWrap.addEventListener('click', () => toggleTask(task.id));
+
+        const checkbox = document.createElement('button');
+        checkbox.type = 'button';
+        checkbox.setAttribute('aria-label', task.completed ? 'Mark incomplete' : 'Mark complete');
+        checkbox.className = `mt-0.5 sm:mt-0 w-6 h-6 shrink-0 rounded-md border-2 border-[#111111] flex items-center justify-center transition-all ${
+          task.completed
+            ? 'bg-[#FF3B1D] text-white'
+            : 'bg-white group-hover:border-[#0047FF]'
+        }`;
+        checkbox.innerHTML = task.completed
+          ? `<svg class="w-4 h-4 stroke-[3]" viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="20 6 9 17 4 12"></polyline></svg>`
+          : '';
+
+        const contentCol = document.createElement('div');
+        contentCol.className = 'flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-2.5 min-w-0 flex-1';
+
+        const indexTag = document.createElement('span');
+        indexTag.className = 'font-mono-code text-[11px] font-bold text-[#666666] shrink-0';
+        indexTag.textContent = String(idx + 1).padStart(2, '0');
+
+        const tierBadge = document.createElement('span');
+        tierBadge.className = `self-start sm:self-auto font-mono-code text-[10px] font-bold uppercase px-2 py-0.5 rounded border ${tierMeta.badgeClass} shrink-0`;
+        tierBadge.textContent = tierMeta.label;
+
+        const textSpan = document.createElement('span');
+        textSpan.className = `text-sm sm:text-[15px] font-semibold leading-snug break-words ${
+          task.completed ? 'line-through text-[#777777]' : 'text-[#111111]'
+        }`;
+        textSpan.textContent = task.text;
+
+        contentCol.appendChild(indexTag);
+        contentCol.appendChild(tierBadge);
+        contentCol.appendChild(textSpan);
+
+        leftWrap.appendChild(checkbox);
+        leftWrap.appendChild(contentCol);
+
+        // Right side: Edit and Delete action buttons
+        const actionsWrap = document.createElement('div');
+        actionsWrap.className = 'flex items-center gap-1.5 shrink-0';
+
+        const editBtn = document.createElement('button');
+        editBtn.type = 'button';
+        editBtn.title = 'Edit task';
+        editBtn.className = 'font-mono-code text-[11px] font-bold uppercase px-2.5 py-1.5 rounded-md border border-[#111111] bg-white hover:bg-[#0047FF] hover:text-white transition-colors cursor-pointer';
+        editBtn.textContent = 'EDIT';
+        editBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          openEditModal(task.id);
+        });
+
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.title = 'Delete task';
+        delBtn.className = 'font-mono-code text-[11px] font-bold uppercase px-2.5 py-1.5 rounded-md border border-[#111111] bg-white hover:bg-[#FF3B1D] hover:text-white transition-colors cursor-pointer';
+        delBtn.textContent = 'DEL';
+        delBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          deleteTask(task.id);
+        });
+
+        actionsWrap.appendChild(editBtn);
+        actionsWrap.appendChild(delBtn);
+
+        row.appendChild(dragHandle);
+        row.appendChild(leftWrap);
+        row.appendChild(actionsWrap);
+        listEl.appendChild(row);
+      });
+
+      updateProgress();
+    }
+
+    // Touch-based drag reordering fallback for touch screens
+    function setupTouchReorder(handleEl, rowEl, sourceId) {
+      let touchTargetId = null;
+      let touchPos = 'bottom';
+
+      handleEl.addEventListener('touchstart', (e) => {
+        e.stopPropagation();
+        rowEl.classList.add('dragging');
+      }, { passive: true });
+
+      handleEl.addEventListener('touchmove', (e) => {
+        e.preventDefault();
+        const touch = e.touches[0];
+        const elemBelow = document.elementFromPoint(touch.clientX, touch.clientY);
+        const targetRow = elemBelow ? elemBelow.closest('.task-row') : null;
+
+        document.querySelectorAll('.task-row').forEach(r => {
+          r.classList.remove('drag-over-top', 'drag-over-bottom');
+        });
+
+        if (targetRow && targetRow.dataset.id && targetRow.dataset.id !== sourceId) {
+          touchTargetId = targetRow.dataset.id;
+          const rect = targetRow.getBoundingClientRect();
+          touchPos = touch.clientY < rect.top + rect.height / 2 ? 'top' : 'bottom';
+          targetRow.classList.add(touchPos === 'top' ? 'drag-over-top' : 'drag-over-bottom');
+        } else {
+          touchTargetId = null;
+        }
+      }, { passive: false });
+
+      handleEl.addEventListener('touchend', () => {
+        rowEl.classList.remove('dragging');
+        document.querySelectorAll('.task-row').forEach(r => {
+          r.classList.remove('drag-over-top', 'drag-over-bottom');
+        });
+        if (touchTargetId) {
+          reorderTasks(sourceId, touchTargetId, touchPos);
+          touchTargetId = null;
+        }
+      });
+    }
+
+    // Manually move dragged task before or after target task
+    function reorderTasks(sourceId, targetId, position) {
+      const fromIndex = tasks.findIndex(t => t.id === sourceId);
+      if (fromIndex === -1) return;
+
+      const [movedItem] = tasks.splice(fromIndex, 1);
+      let toIndex = tasks.findIndex(t => t.id === targetId);
+      if (toIndex === -1) {
+        tasks.push(movedItem);
+      } else {
+        if (position === 'bottom') toIndex += 1;
+        tasks.splice(toIndex, 0, movedItem);
+      }
+
+      saveTasks();
+      renderTasks();
+      flashStatus('CUSTOM ORDER SAVED');
+    }
+
+    // Toggle task completion state
+    function toggleTask(id) {
+      tasks = tasks.map(t => (t.id === id ? { ...t, completed: !t.completed } : t));
+      saveTasks();
+      renderTasks();
+      flashStatus('STATUS UPDATED');
+    }
+
+    // Add a new task and automatically insert at the bottom of its tier group
+    function addTask(text, tier) {
+      const trimmed = text.trim();
+      if (!trimmed) return;
+      const targetTier = tier || 'TIER 02';
+      const targetRank = getTierRank(targetTier);
+
+      const newTask = {
+        id: 'task-' + Date.now(),
+        text: trimmed,
+        tier: targetTier,
+        completed: false
+      };
+
+      // Find the insertion index right after the last item of the same or higher priority tier
+      let insertIndex = tasks.length;
+      for (let i = 0; i < tasks.length; i++) {
+        if (getTierRank(tasks[i].tier) > targetRank) {
+          insertIndex = i;
+          break;
+        }
+      }
+
+      tasks.splice(insertIndex, 0, newTask);
+      saveTasks();
+      renderTasks();
+      flashStatus(`INSERTED IN ${targetTier}`);
+    }
+
+    // Toggle task completion state
+    function toggleTask(id) {
+      tasks = tasks.map(t => (t.id === id ? { ...t, completed: !t.completed } : t));
+      saveTasks();
+      renderTasks();
+      flashStatus('STATUS UPDATED');
+    }
+
+    // Add a new task
+    function addTask(text, tier) {
+      const trimmed = text.trim();
+      if (!trimmed) return;
+      tasks.push({
+        id: 'task-' + Date.now(),
+        text: trimmed,
+        tier: tier || 'TIER 02',
+        completed: false
+      });
+      saveTasks();
+      renderTasks();
+      flashStatus('TASK ADDED');
+    }
+
+    // Delete a task
+    function deleteTask(id) {
+      tasks = tasks.filter(t => t.id !== id);
+      saveTasks();
+      renderTasks();
+      flashStatus('TASK REMOVED');
+    }
+
+    // Open inline edit modal
+    function openEditModal(id) {
+      const task = tasks.find(t => t.id === id);
+      if (!task) return;
+      editingTaskId = id;
+      document.getElementById('edit-tier-select').value = task.tier;
+      document.getElementById('edit-task-input').value = task.text;
+
+      const modal = document.getElementById('edit-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.getElementById('edit-task-input').focus();
+    }
+
+    // Close inline edit modal
+    function closeEditModal() {
+      editingTaskId = null;
+      const modal = document.getElementById('edit-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // Event bindings
+    document.getElementById('add-task-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const input = document.getElementById('new-task-input');
+      const tier = document.getElementById('tier-select').value;
+      addTask(input.value, tier);
+      input.value = '';
+    });
+
+    document.getElementById('edit-task-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!editingTaskId) return;
+      const updatedText = document.getElementById('edit-task-input').value.trim();
+      const updatedTier = document.getElementById('edit-tier-select').value;
+      if (!updatedText) return;
+
+      const existing = tasks.find(t => t.id === editingTaskId);
+      const tierChanged = existing && existing.tier !== updatedTier;
+
+      if (tierChanged) {
+        // Remove and re-insert into the bottom of its new tier group
+        tasks = tasks.filter(t => t.id !== editingTaskId);
+        const movedTask = { ...existing, text: updatedText, tier: updatedTier };
+        const targetRank = getTierRank(updatedTier);
+        let insertIndex = tasks.length;
+        for (let i = 0; i < tasks.length; i++) {
+          if (getTierRank(tasks[i].tier) > targetRank) {
+            insertIndex = i;
+            break;
+          }
+        }
+        tasks.splice(insertIndex, 0, movedTask);
+      } else {
+        tasks = tasks.map(t =>
+          t.id === editingTaskId ? { ...t, text: updatedText, tier: updatedTier } : t
+        );
+      }
+
+      saveTasks();
+      renderTasks();
+      closeEditModal();
+      flashStatus(tierChanged ? `MOVED TO ${updatedTier}` : 'ENTRY UPDATED');
+    });
+
+    document.getElementById('cancel-edit-btn').addEventListener('click', closeEditModal);
+    document.getElementById('close-modal-btn').addEventListener('click', closeEditModal);
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeEditModal();
+    });
+
+    // Auto-sort button to snap back into strict Tier 01 -> Tier 02 -> Tier 03 order
+    document.getElementById('autosort-btn').addEventListener('click', () => {
+      tasks = sortTasksByTier(tasks);
+      saveTasks();
+      renderTasks();
+      flashStatus('SORTED TIER 01 → 02 → 03');
+    });
+
+    // Tier filter buttons
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        currentFilter = btn.dataset.filter;
+        document.querySelectorAll('.filter-btn').forEach(b => {
+          b.classList.remove('bg-[#111111]', 'text-white');
+          b.classList.add('bg-white', 'text-[#111111]');
+        });
+        btn.classList.remove('bg-white', 'text-[#111111]');
+        btn.classList.add('bg-[#111111]', 'text-white');
+        renderTasks();
+      });
+    });
+
+    // Reset to today's default 3 items
+    document.getElementById('reset-defaults-btn').addEventListener('click', () => {
+      tasks = sortTasksByTier(JSON.parse(JSON.stringify(DEFAULT_TASKS)));
+      saveTasks();
+      renderTasks();
+      flashStatus('RESTORED DEFAULT LIST');
+    });
+
+    // Initialize on load
+    loadTasks();
+    renderTasks();
+  </script>
+</body>
+</html>

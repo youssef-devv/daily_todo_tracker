@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
   <style>
-    /* Swiss Editorial Collage visual tokens: warm off-white grid, crisp #111111 ink, hard offset shadows */
+    /* Swiss Editorial Collage design tokens: graph paper grid, hard ink borders & offset shadows */
     :root {
       --bg-canvas: #F4F2EC;
       --bg-paper: #FAF9F5;
@@ -65,7 +65,7 @@
       box-shadow: inset 0 -4px 0 0 #0047FF;
     }
 
-    /* Ensure inputs, selects, buttons, and modal dialogs stay interactive and accessible on touch devices */
+    /* Keep mobile inputs, selects, textareas, and buttons unobstructed and responsive */
     input,
     select,
     textarea,
@@ -124,7 +124,7 @@
       </div>
     </header>
 
-    <!-- 6. Collapsible Sync & Backup Drawer -->
+    <!-- 2. Collapsible Sync & Backup Drawer -->
     <section id="sync-drawer" aria-label="Sync and Backup Settings" class="hidden border-b-2 border-[#111111] bg-[#EAE6DC] p-4 sm:p-6 space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#111111]/20 pb-3">
         <div>
@@ -189,7 +189,7 @@
 
         <div class="space-y-1">
           <label for="ledger-space-input" class="block font-mono-code text-[10px] font-bold uppercase text-[#444444]">
-            Firestore Document ID / Space Key
+            Firestore Document ID / Space Key (ledgers/&lt;docId&gt;)
           </label>
           <input
             id="ledger-space-input"
@@ -248,7 +248,7 @@
       </div>
     </section>
 
-    <!-- 2. Execution Sequence, Title, Completion Pill & Progress Bar -->
+    <!-- 3. Execution Sequence, Title, Completion Pill & Progress Bar -->
     <div class="p-5 sm:p-7 border-b-2 border-[#111111] bg-[#FAF9F5]">
       <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-5">
         <div>
@@ -274,7 +274,7 @@
       </div>
     </div>
 
-    <!-- 3. Tier Filter & Sort Controls Bar -->
+    <!-- 4. Tier & Status Filter + Sort Controls Bar -->
     <div class="px-4 sm:px-6 py-3 bg-[#F0EDE4] border-b-2 border-[#111111] flex flex-wrap items-center justify-between gap-2">
       <div class="flex flex-wrap items-center gap-1.5" id="filter-buttons">
         <button data-filter="ALL" type="button" class="filter-btn font-mono-code text-[11px] font-bold uppercase px-2.5 py-1.5 rounded-md border border-[#111111] bg-[#111111] text-white transition-colors cursor-pointer">
@@ -288,6 +288,12 @@
         </button>
         <button data-filter="TIER 03" type="button" class="filter-btn font-mono-code text-[11px] font-bold uppercase px-2.5 py-1.5 rounded-md border border-[#111111] bg-white text-[#111111] hover:bg-[#E6E3DA] transition-colors cursor-pointer">
           [T03: BUILDER]
+        </button>
+        <button data-filter="ACTIVE" type="button" class="filter-btn font-mono-code text-[11px] font-bold uppercase px-2.5 py-1.5 rounded-md border border-[#111111] bg-white text-[#111111] hover:bg-[#E6E3DA] transition-colors cursor-pointer">
+          ACTIVE
+        </button>
+        <button data-filter="DONE" type="button" class="filter-btn font-mono-code text-[11px] font-bold uppercase px-2.5 py-1.5 rounded-md border border-[#111111] bg-white text-[#111111] hover:bg-[#E6E3DA] transition-colors cursor-pointer">
+          DONE
         </button>
       </div>
 
@@ -303,7 +309,7 @@
         <button
           id="reset-defaults-btn"
           type="button"
-          title="Restore default tasks and clear current items"
+          title="Restore default tasks and tombstone current items"
           class="font-mono-code text-[11px] uppercase underline decoration-1 underline-offset-2 text-[#444444] hover:text-[#FF3B1D] transition-colors py-1 cursor-pointer"
         >
           RESET TODAY
@@ -311,7 +317,7 @@
       </div>
     </div>
 
-    <!-- 4. Add Task Form -->
+    <!-- 5. Add Task Form -->
     <form id="add-task-form" class="p-4 sm:p-6 border-b-2 border-[#111111] bg-[#FAF9F5]">
       <div class="flex flex-col sm:flex-row gap-2.5">
         <select id="tier-select" aria-label="Priority Tier" class="font-mono-code text-xs font-bold uppercase bg-white border-2 border-[#111111] rounded-lg px-3 py-3 focus:outline-none focus:ring-2 focus:ring-[#0047FF] cursor-pointer">
@@ -337,9 +343,9 @@
       </div>
     </form>
 
-    <!-- 5. Task List Container -->
+    <!-- 6. Task List Container -->
     <section aria-label="Task List" class="divide-y-2 divide-[#111111] bg-[#FAF9F5]" id="task-list">
-      <!-- Populated by renderTasks() -->
+      <!-- Populated synchronously by renderTasks() -->
     </section>
 
     <!-- Empty State -->
@@ -387,11 +393,13 @@
     </div>
   </div>
 
-  <!-- Core Application State, Tombstone Deletion Logic & Reordering -->
+  <!-- 7. Offline-First Local Task Engine, Tombstones, Reordering & Inline Blob Service Worker -->
   <script>
     const STORAGE_KEY = 'swiss_daily_todo_2026_12_16_v3';
     const SYNC_CONFIG_KEY = 'swiss_daily_todo_sync_config_v1';
     const DEVICE_ID_KEY = 'swiss_daily_todo_device_id_v1';
+    const FIRESTORE_COLLECTION = 'ledgers';
+    const DEFAULT_DOC_ID = 'youssef-daily-ops';
 
     const DEFAULT_TASKS = [
       {
@@ -451,8 +459,8 @@
     const DEFAULT_FIREBASE_CONFIG_TEXT = JSON.stringify(DEFAULT_FIREBASE_CONFIG, null, 2);
 
     let tasks = [];
-    let deletedIds = {}; // Map of taskId -> deletedAt epoch ms (tombstones)
-    let hasUserHistory = false; // Tracks whether local data or edits/deletions exist
+    let deletedIds = {}; // Tombstone map: taskId -> deletedAt epoch ms
+    let hasUserHistory = false;
     let currentFilter = 'ALL';
     let editingTaskId = null;
     let draggedTaskId = null;
@@ -461,7 +469,7 @@
 
     let syncConfig = {
       firebaseConfigRaw: DEFAULT_FIREBASE_CONFIG_TEXT,
-      spaceKey: 'youssef-daily-ops'
+      spaceKey: DEFAULT_DOC_ID
     };
 
     function getOrCreateDeviceId() {
@@ -552,10 +560,10 @@
     }
 
     /**
-     * Merges local and remote task arrays and tombstones:
-     * 1. Combines deletedIds (tombstones) keeping the latest deletedAt timestamp.
-     * 2. Drops any task where deletedIds[id] >= (task.updatedAt || 0).
-     * 3. Deduplicates by id and by normalized tier+text, keeping the newer updatedAt.
+     * Merges local and remote state using tombstone timestamps and updatedAt timestamps:
+     * - Combines tombstones keeping the latest deletedAt timestamp.
+     * - Excludes any task deleted at or after its updatedAt timestamp.
+     * - Deduplicates by task id and by canonical tier+text, keeping the newer updatedAt.
      */
     function mergeLedgerState(localTasks, localTombstones, remoteTasks, remoteTombstones) {
       const mergedTombstones = mergeTombstones(localTombstones, remoteTombstones);
@@ -575,7 +583,6 @@
         }
       });
 
-      // First pass: deduplicate by task id
       const byId = new Map();
       candidates.forEach((task) => {
         const prev = byId.get(task.id);
@@ -584,7 +591,6 @@
         }
       });
 
-      // Second pass: deduplicate identical normalized tier + text entries (legacy duplicates)
       const byContent = new Map();
       Array.from(byId.values()).forEach((task) => {
         const key = canonicalContentKey(task);
@@ -592,14 +598,15 @@
         if (!existing) {
           byContent.set(key, task);
         } else if ((task.updatedAt || 0) > (existing.updatedAt || 0)) {
-          // Newer item replaces older duplicate; record old duplicate id as tombstone if not already newer
-          if (!mergedTombstones[existing.id] || mergedTombstones[existing.id] < (task.updatedAt || Date.now())) {
-            mergedTombstones[existing.id] = task.updatedAt || Date.now();
+          const stamp = task.updatedAt || Date.now();
+          if (!mergedTombstones[existing.id] || mergedTombstones[existing.id] < stamp) {
+            mergedTombstones[existing.id] = stamp;
           }
           byContent.set(key, task);
         } else {
-          if (!mergedTombstones[task.id] || mergedTombstones[task.id] < (existing.updatedAt || Date.now())) {
-            mergedTombstones[task.id] = existing.updatedAt || Date.now();
+          const stamp = existing.updatedAt || Date.now();
+          if (!mergedTombstones[task.id] || mergedTombstones[task.id] < stamp) {
+            mergedTombstones[task.id] = stamp;
           }
         }
       });
@@ -636,13 +643,12 @@
         setLastSyncTime(new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
         return true;
       } catch (err) {
-        // Fallback if localStorage quota or restricted storage throws
         try {
           window.__LEDGER_MEMORY_FALLBACK__ = buildSnapshotPayload();
           hasUserHistory = true;
           setLastSyncTime('MEMORY ONLY');
         } catch (_) {}
-        console.warn('LocalStorage write warning (continuing in memory):', err);
+        console.warn('LocalStorage write warning (memory fallback active):', err);
         return false;
       }
     }
@@ -658,7 +664,7 @@
               : DEFAULT_FIREBASE_CONFIG_TEXT,
             spaceKey: typeof parsed.spaceKey === 'string' && parsed.spaceKey.trim()
               ? parsed.spaceKey.trim()
-              : 'youssef-daily-ops'
+              : DEFAULT_DOC_ID
           };
         }
       } catch (err) {
@@ -696,7 +702,7 @@
         console.error('Error reading localStorage tasks:', err);
       }
 
-      // Only seed DEFAULT_TASKS on brand-new initialization with no prior history
+      // Only seed default tasks on brand-new initialization when no prior state or history exists
       hasUserHistory = false;
       deletedIds = {};
       const seedSource = Array.isArray(window.DEFAULT_TASKS) ? window.DEFAULT_TASKS : DEFAULT_TASKS;
@@ -717,13 +723,13 @@
         writeLocalStorageOnly();
         flashStatus(statusNote);
 
-        // Non-blocking background sync: only attempts cloud push when online and bridge exists
+        // Background sync never blocks local UI or throws if offline
         if (navigator.onLine && cloudBridge && typeof cloudBridge.pushAll === 'function') {
           updateSyncIndicator('SYNCED', '#22C55E', 'FIRESTORE + LOCAL');
           Promise.resolve()
             .then(() => cloudBridge.pushAll(buildSnapshotPayload()))
             .catch((err) => {
-              console.warn('Background cloud sync queued/skipped while offline or busy:', err);
+              console.warn('Background cloud push queued/skipped:', err);
               updateSyncIndicator('OFFLINE/QUEUED', '#F59E0B', 'FIRESTORE OFFLINE/QUEUED');
             });
         } else if (cloudBridge) {
@@ -826,6 +832,8 @@
     function getFilteredTasks() {
       const ordered = [...tasks].sort((a, b) => (a.orderIndex ?? 0) - (b.orderIndex ?? 0));
       if (currentFilter === 'ALL') return ordered;
+      if (currentFilter === 'ACTIVE') return ordered.filter(t => !t.completed);
+      if (currentFilter === 'DONE') return ordered.filter(t => t.completed);
       return ordered.filter(t => normalizeTier(t.tier) === currentFilter);
     }
 
@@ -912,7 +920,6 @@
       if (!cleaned) return;
 
       const newId = 'task-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7);
-      // Clear any stale tombstone if re-creating with same id
       if (deletedIds[newId]) {
         delete deletedIds[newId];
       }
@@ -1058,7 +1065,6 @@
 
         const handle = row.querySelector('.drag-handle') || row;
         handle.addEventListener('touchstart', (e) => {
-          // Allow direct tap on buttons/inputs without starting a drag
           if (e.target && e.target.closest('button, input, select, textarea')) return;
           draggedTaskId = taskId;
           row.classList.add('dragging');
@@ -1105,7 +1111,7 @@
       });
     }
 
-    // Event listeners
+    // Form & control listeners
     document.getElementById('add-task-form').addEventListener('submit', (e) => {
       e.preventDefault();
       const input = document.getElementById('new-task-input');
@@ -1266,7 +1272,7 @@
       flashStatus('OFFLINE/QUEUED ACTIVE');
     });
 
-    // Boot locally first for instant offline-first readiness
+    // Immediate local boot before any network or background sync logic
     loadSyncConfig();
     loadTasksFromLocal();
     renderTasks();
@@ -1276,7 +1282,7 @@
       'LOCALSTORAGE'
     );
 
-    // Register lightweight inline Blob service worker when online so page/assets can reload offline
+    // Lightweight inline Blob service worker registered only when online inside try/catch
     (function registerOfflineAssetWorker() {
       try {
         if (!('serviceWorker' in navigator) || !window.isSecureContext) return;
@@ -1342,18 +1348,18 @@
             });
           })
           .catch((swErr) => {
-            console.warn('Service worker registration skipped/fallback:', swErr);
+            console.warn('Service worker registration skipped:', swErr);
           })
           .finally(() => {
             setTimeout(() => URL.revokeObjectURL(swUrl), 15000);
           });
       } catch (err) {
-        console.warn('Service worker setup fallback:', err);
+        console.warn('Service worker initialization skipped:', err);
       }
     })();
   </script>
 
-  <!-- 7. Firebase Firestore v10.12.2 Offline-First Sync & Tombstone Merge Engine -->
+  <!-- 8. Resilient Background Firebase Firestore v10.12.2 Sync Engine (ledgers/youssef-daily-ops) -->
   <script type="module">
     let initializeApp = null;
     let deleteApp = null;
@@ -1396,7 +1402,114 @@
       }
     }
 
-    await loadFirebaseModulesResiliently();
+    let activeApp = null;
+    let activeDb = null;
+    let unsubscribeSnapshot = null;
+
+    function parseFirebaseConfigInput(rawText) {
+      if (!rawText || typeof rawText !== 'string') return null;
+      const trimmed = rawText.trim();
+      if (!trimmed) return null;
+
+      try {
+        return JSON.parse(trimmed);
+      } catch (_) {}
+
+      const objectMatch = trimmed.match(/\{[\s\S]*\}/);
+      const candidate = objectMatch ? objectMatch[0] : trimmed;
+      const normalized = candidate
+        .replace(/\/\/.*$/gm, '')
+        .replace(/\/\*[\s\S]*?\*\//g, '')
+        .replace(/([A-Za-z0-9_$]+)\s*:/g, '"$1":')
+        .replace(/'/g, '"')
+        .replace(/,\s*([}\]])/g, '$1');
+
+      return JSON.parse(normalized);
+    }
+
+    async function teardownFirestore() {
+      try {
+        if (typeof unsubscribeSnapshot === 'function') {
+          unsubscribeSnapshot();
+          unsubscribeSnapshot = null;
+        }
+        if (activeApp && typeof deleteApp === 'function') {
+          await deleteApp(activeApp);
+        }
+      } catch (err) {
+        console.warn('Firestore teardown warning:', err);
+      } finally {
+        activeApp = null;
+        activeDb = null;
+        cloudBridge = null;
+      }
+    }
+
+    async function connectFirestoreSync(configObj, spaceKey) {
+      if (!navigator.onLine) {
+        updateSyncIndicator('OFFLINE/QUEUED', '#F59E0B', 'LOCALSTORAGE (OFFLINE)');
+        setDrawerFeedback('Offline: edits save locally and sync once back online.', false);
+        return;
+      }
+
+      if (!firebaseSdkReady) {
+        const loaded = await loadFirebaseModulesResiliently();
+        if (!loaded) {
+          updateSyncIndicator('OFFLINE/QUEUED', '#F59E0B', 'LOCALSTORAGE (OFFLINE)');
+          setDrawerFeedback('Cloud SDK unavailable offline; local ledger active.', false);
+          return;
+        }
+      }
+
+      await teardownFirestore();
+
+      const safeSpace = (spaceKey && String(spaceKey).trim())
+        ? String(spaceKey).trim().replace(/[^\w.-]/g, '_')
+        : DEFAULT_DOC_ID;
+      const uniqueAppName = 'ledger-app-' + safeSpace + '-' + Date.now();
+
+      activeApp = initializeApp(configObj, uniqueAppName);
+      activeDb = initializeFirestore(activeApp, {
+        localCache: persistentLocalCache({
+          tabManager: persistentMultipleTabManager()
+        })
+      });
+
+      const ledgerDocRef = doc(activeDb, FIRESTORE_COLLECTION, safeSpace);
+
+      async function pushAll(snapshotOverride = null) {
+        try {
+          const snapPayload = snapshotOverride || buildSnapshotPayload();
+          const mergedOut = mergeLedgerState(
+            snapPayload.tasks,
+            snapPayload.deletedIds,
+            [],
+            {}
+          );
+          await setDoc(ledgerDocRef, {
+            tasks: mergedOut.tasks,
+            deletedIds: mergedOut.deletedIds,
+            updatedAt: snapPayload.updatedAt || Date.now(),
+            deviceId: snapPayload.deviceId || DEVICE_ID
+          }, { merge: true });
+          setLastSyncTime(new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
+          updateSyncIndicator(
+            navigator.onLine ? 'SYNCED' : 'OFFLINE/QUEUED',
+            navigator.onLine ? '#22C55E' : '#F59E0B',
+            'FIRESTORE + LOCAL'
+          );
+        } catch (err) {
+          console.warn('Firestore pushAll skipped/queued:', err);
+          updateSyncIndicator('OFFLINE/QUEUED', '#F59E0B', 'FIRESTORE OFFLINE/QUEUED');
+        }
+      }
+
+      unsubscribeSnapshot = onSnapshot(
+        ledgerDocRef,
+        { includeMetadataChanges: true },
+        (snap) => {
+          try {
+            if (snap.exists()) {
               const data = snap.data() || {};
               const remoteTasks = Array.isArray(data.tasks) ? data.tasks : [];
               const remoteTombstones = normalizeTombstones(data.deletedIds);
@@ -1537,20 +1650,21 @@
       }
     });
 
-    // Auto-connect on load only when online and SDK loaded; never block offline UI
-    if (firebaseSdkReady && navigator.onLine && syncConfig.firebaseConfigRaw && syncConfig.firebaseConfigRaw.trim()) {
-      try {
-        const cfg = parseFirebaseConfigInput(syncConfig.firebaseConfigRaw);
-        if (cfg && cfg.apiKey && cfg.projectId) {
-          connectFirestoreSync(cfg, syncConfig.spaceKey).catch((err) => {
-            console.warn('Firestore auto-connect deferred:', err);
-            updateSyncIndicator('OFFLINE/QUEUED', '#F59E0B', 'LOCALSTORAGE (OFFLINE)');
-          });
+    // Auto-connect only when online and SDK loaded; never blocks local UI
+    if (navigator.onLine && syncConfig.firebaseConfigRaw && syncConfig.firebaseConfigRaw.trim()) {
+      (async () => {
+        try {
+          const loaded = await loadFirebaseModulesResiliently();
+          if (!loaded) return;
+          const cfg = parseFirebaseConfigInput(syncConfig.firebaseConfigRaw);
+          if (cfg && cfg.apiKey && cfg.projectId) {
+            await connectFirestoreSync(cfg, syncConfig.spaceKey);
+          }
+        } catch (err) {
+          console.warn('Firestore auto-connect deferred:', err);
+          updateSyncIndicator('OFFLINE/QUEUED', '#F59E0B', 'LOCALSTORAGE (OFFLINE)');
         }
-      } catch (err) {
-        console.warn('Firebase config parse error on load:', err);
-        updateSyncIndicator('ERROR', '#FF3B1D', 'CONFIG');
-      }
+      })();
     }
   </script>
 </body>

@@ -398,72 +398,26 @@
     let dropPosition = 'bottom';
 
     // Sync runtime state
-    let syncConfig = {
-      firebaseConfigRaw: '',
-      spaceKey: 'youssef-daily-ledger'
+    const DEFAULT_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyAMkcfi6FV9gej-zoFlx0zlWZei9RgivcE",
+      authDomain: "daily-todo-sync-3946f.firebaseapp.com",
+      projectId: "daily-todo-sync-3946f",
+      storageBucket: "daily-todo-sync-3946f.firebasestorage.app",
+      messagingSenderId: "321437995166",
+      appId: "1:321437995166:web:a93487e1823ba89717ab8f",
+      measurementId: "G-HQ2K166XBR"
     };
-    let cloudBridge = null; // Initialized asynchronously if Firebase config is provided
+    const DEFAULT_FIREBASE_CONFIG_TEXT = JSON.stringify(DEFAULT_FIREBASE_CONFIG, null, 2);
+
+    let syncConfig = {
+      firebaseConfigRaw: DEFAULT_FIREBASE_CONFIG_TEXT,
+      spaceKey: 'youssef-daily-ops'
+    };
+    let cloudBridge = null; // Initialized asynchronously by the Firestore module
 
     // =========================================================================
     // 2. TIER SORTING & NORMALIZATION HELPERS
-    // =========================================================================
-    function getTierRank(tier) {
-      return TIER_STYLES[tier] ? TIER_STYLES[tier].rank : 2;
-    }
-
-    function normalizeTask(raw, idx = 0) {
-      return {
-        id: String(raw.id || ('task-' + Date.now() + '-' + idx)),
-        text: String(raw.text || '').trim(),
-        tier: TIER_STYLES[raw.tier] ? raw.tier : 'TIER 02',
-        completed: Boolean(raw.completed),
-        orderIndex: typeof raw.orderIndex === 'number' ? raw.orderIndex : idx,
-        updatedAt: typeof raw.updatedAt === 'number' ? raw.updatedAt : Date.now()
-      };
-    }
-
-    // Reassign sequential orderIndex based on current array order
-    function reindexTasks(list) {
-      return list.map((t, i) => ({ ...t, orderIndex: i }));
-    }
-
-    // Stable sort tasks strictly by Tier 01 -> Tier 02 -> Tier 03
-    function sortTasksByTier(list) {
-      const sorted = list
-        .map((item, index) => ({ item, index }))
-        .sort((a, b) => {
-          const diff = getTierRank(a.item.tier) - getTierRank(b.item.tier);
-          if (diff !== 0) return diff;
-          const aOrd = typeof a.item.orderIndex === 'number' ? a.item.orderIndex : a.index;
-          const bOrd = typeof b.item.orderIndex === 'number' ? b.item.orderIndex : b.index;
-          return aOrd !== bOrd ? aOrd - bOrd : a.index - b.index;
-        })
-        .map(entry => entry.item);
-
-      return reindexTasks(sorted);
-    }
-
-    // Merge incoming remote/imported tasks with local tasks using updatedAt timestamps
-    function mergeTasksByTimestamp(localList, incomingList) {
-      const map = new Map();
-      localList.forEach(item => {
-        const norm = normalizeTask(item);
-        map.set(norm.id, norm);
-      });
-
-      incomingList.forEach(raw => {
-        const incoming = normalizeTask(raw);
-        if (!incoming.text) return;
-        const existing = map.get(incoming.id);
-        if (!existing || incoming.updatedAt >= existing.updatedAt) {
-          map.set(incoming.id, incoming);
-        }
-      });
-
-      const merged = Array.from(map.values()).sort((a, b) => a.orderIndex - b.orderIndex);
-      return reindexTasks(merged);
-    }
-
+// ... existing code ... -->
     // =========================================================================
     // 3. LOCAL PERSISTENCE & SYNC STATUS UI
     // =========================================================================
@@ -473,53 +427,33 @@
         if (raw) {
           const parsed = JSON.parse(raw);
           syncConfig = {
-            firebaseConfigRaw: typeof parsed.firebaseConfigRaw === 'string' ? parsed.firebaseConfigRaw : '',
+            firebaseConfigRaw: typeof parsed.firebaseConfigRaw === 'string' && parsed.firebaseConfigRaw.trim()
+              ? parsed.firebaseConfigRaw
+              : DEFAULT_FIREBASE_CONFIG_TEXT,
             spaceKey: typeof parsed.spaceKey === 'string' && parsed.spaceKey.trim()
               ? parsed.spaceKey.trim()
-              : 'youssef-daily-ledger'
+              : 'youssef-daily-ops'
+          };
+        } else {
+          syncConfig = {
+            firebaseConfigRaw: DEFAULT_FIREBASE_CONFIG_TEXT,
+            spaceKey: 'youssef-daily-ops'
           };
         }
       } catch (err) {
         console.error('Failed to load sync config:', err);
+        syncConfig = {
+          firebaseConfigRaw: DEFAULT_FIREBASE_CONFIG_TEXT,
+          spaceKey: 'youssef-daily-ops'
+        };
       }
       document.getElementById('firebase-config-input').value = syncConfig.firebaseConfigRaw;
       document.getElementById('ledger-space-input').value = syncConfig.spaceKey;
     }
 
     function saveSyncConfig() {
-      try {
-        localStorage.setItem(SYNC_CONFIG_KEY, JSON.stringify(syncConfig));
-      } catch (err) {
-        console.error('Failed to save sync config:', err);
-      }
+// ... existing code ... -->
     }
-
-    function loadLocalTasks() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed)) {
-            tasks = reindexTasks(parsed.map((t, i) => normalizeTask(t, i)));
-            return;
-          }
-        }
-      } catch (err) {
-        console.error('Failed to read tasks from localStorage:', err);
-      }
-      tasks = sortTasksByTier(DEFAULT_TASKS.map((t, i) => normalizeTask(t, i)));
-      writeLocalStorageOnly();
-    }
-
-    function writeLocalStorageOnly() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
-        setLastSyncTime('LOCAL SAVE');
-      } catch (err) {
-        console.error('Failed to save tasks to localStorage:', err);
-      }
-    }
-
     // Primary persistence call: always saves locally first, then pushes to cloud if connected
     function persistTasks(statusNote = 'SAVED OFFLINE') {
       tasks = reindexTasks(tasks);
@@ -527,31 +461,47 @@
       flashStatus(statusNote);
 
       if (cloudBridge && typeof cloudBridge.pushAll === 'function') {
-        updateSyncIndicator('SYNCING', '#0047FF', 'FIRESTORE (SYNCING)');
+        updateSyncIndicator(
+          navigator.onLine ? 'SYNCING' : 'OFFLINE/QUEUED',
+          navigator.onLine ? '#0047FF' : '#FF3B1D',
+          navigator.onLine ? 'FIRESTORE (SYNCING)' : 'FIRESTORE (QUEUED)'
+        );
         cloudBridge.pushAll(tasks).catch(err => {
           console.error('Cloud push failed:', err);
-          updateSyncIndicator('QUEUED OFFLINE', '#FF3B1D', 'FIRESTORE CACHE');
+          updateSyncIndicator('OFFLINE/QUEUED', '#FF3B1D', 'FIRESTORE QUEUED');
         });
       }
     }
 
     function setLastSyncTime(label) {
-      const el = document.getElementById('last-sync-label');
-      if (!el) return;
-      const now = new Date();
-      const timeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-      el.textContent = `${label} (${timeStr})`;
+// ... existing code ... -->
     }
-
     function updateSyncIndicator(pillText, dotColor, engineText) {
       const pill = document.getElementById('sync-pill');
       const dot = document.getElementById('sync-dot');
       const engineLabel = document.getElementById('engine-status-label');
       const netLabel = document.getElementById('net-status-label');
 
-      if (pill) pill.textContent = pillText;
+      // Normalize status vocabulary into Synced, Offline/Queued, or Error (plus Local-Only)
+      let normalizedPill = pillText;
+      if (pillText === 'CLOUD SYNC' || pillText === 'SYNCED' || pillText === 'SYNCING') {
+        normalizedPill = 'SYNCED';
+      } else if (pillText === 'OFFLINE CACHE' || pillText === 'QUEUED OFFLINE' || pillText === 'OFFLINE/QUEUED') {
+        normalizedPill = 'OFFLINE/QUEUED';
+      } else if (pillText === 'SYNC ERROR' || pillText === 'ERROR') {
+        normalizedPill = 'ERROR';
+      }
+
+      if (pill) pill.textContent = normalizedPill;
       if (dot) dot.style.backgroundColor = dotColor;
-      if (engineLabel && engineText) engineLabel.textContent = engineText;
+      if (engineLabel && engineText) {
+        engineLabel.textContent = `${engineText} · ${normalizedPill}`;
+        engineLabel.className = normalizedPill === 'ERROR'
+          ? 'font-bold text-[#FF3B1D] mt-0.5'
+          : normalizedPill === 'OFFLINE/QUEUED'
+            ? 'font-bold text-[#D97706] mt-0.5'
+            : 'font-bold text-[#0047FF] mt-0.5';
+      }
       if (netLabel) {
         netLabel.textContent = navigator.onLine ? 'ONLINE' : 'OFFLINE';
         netLabel.className = navigator.onLine
@@ -561,543 +511,60 @@
     }
 
     function flashStatus(msg) {
-      const statusEl = document.getElementById('status-message');
-      statusEl.textContent = msg;
-      clearTimeout(statusEl._timer);
-      statusEl._timer = setTimeout(() => {
-        const modeText = cloudBridge ? 'CLOUD + LOCAL CACHE' : 'LOCALSTORAGE READY';
-        statusEl.textContent = modeText;
-      }, 2400);
+// ... existing code ... -->
     }
-
-    // =========================================================================
-    // 4. PROGRESS & RENDERING ENGINE
-    // =========================================================================
-    function updateProgress() {
-      const total = tasks.length;
-      const completed = tasks.filter(t => t.completed).length;
-      const pct = total === 0 ? 0 : Math.round((completed / total) * 100);
-
-      document.getElementById('counter-text').textContent = `${completed} / ${total} DONE`;
-      document.getElementById('percent-text').textContent = `${pct}%`;
-
-      const bar = document.getElementById('progress-bar');
-      bar.style.width = `${pct}%`;
-      bar.style.backgroundColor = pct === 100 && total > 0 ? '#0047FF' : '#FF3B1D';
-    }
-
-    function renderTasks() {
-      const listEl = document.getElementById('task-list');
-      const emptyEl = document.getElementById('empty-state');
-      listEl.innerHTML = '';
-
-      const visibleTasks = currentFilter === 'ALL'
-        ? tasks
-        : tasks.filter(t => t.tier === currentFilter);
-
-      if (visibleTasks.length === 0) {
-        emptyEl.classList.remove('hidden');
-      } else {
-        emptyEl.classList.add('hidden');
-      }
-
-      visibleTasks.forEach((task, idx) => {
-        const tierMeta = TIER_STYLES[task.tier] || TIER_STYLES['TIER 02'];
-        const row = document.createElement('div');
-        row.dataset.id = task.id;
-        row.draggable = true;
-        row.className = `task-row group flex items-start sm:items-center justify-between gap-2.5 p-4 sm:px-6 sm:py-4 ${
-          task.completed ? 'bg-[#EFECE3]' : 'bg-[#FAF9F5] hover:bg-[#F5F2E9]'
-        }`;
-
-        // Drag handle grip
-        const dragHandle = document.createElement('div');
-        dragHandle.title = 'Drag to reorder manually';
-        dragHandle.setAttribute('aria-label', 'Drag handle');
-        dragHandle.className = 'mt-0.5 sm:mt-0 px-1 py-1 text-[#777777] hover:text-[#111111] cursor-grab active:cursor-grabbing select-none shrink-0 font-mono-code text-sm font-bold leading-none';
-        dragHandle.textContent = '⋮⋮';
-
-        // HTML5 Drag & Drop handlers
-        row.addEventListener('dragstart', (e) => {
-          draggedTaskId = task.id;
-          row.classList.add('dragging');
-          if (e.dataTransfer) {
-            e.dataTransfer.effectAllowed = 'move';
-            e.dataTransfer.setData('text/plain', task.id);
-          }
-        });
-
-        row.addEventListener('dragend', () => {
-          draggedTaskId = null;
-          document.querySelectorAll('.task-row').forEach(r => {
-            r.classList.remove('dragging', 'drag-over-top', 'drag-over-bottom');
-          });
-        });
-
-        row.addEventListener('dragover', (e) => {
-          e.preventDefault();
-          if (!draggedTaskId || draggedTaskId === task.id) return;
-          const rect = row.getBoundingClientRect();
-          const midpoint = rect.top + rect.height / 2;
-          dropPosition = e.clientY < midpoint ? 'top' : 'bottom';
-
-          row.classList.remove('drag-over-top', 'drag-over-bottom');
-          row.classList.add(dropPosition === 'top' ? 'drag-over-top' : 'drag-over-bottom');
-        });
-
-        row.addEventListener('dragleave', () => {
-          row.classList.remove('drag-over-top', 'drag-over-bottom');
-        });
-
-        row.addEventListener('drop', (e) => {
-          e.preventDefault();
-          row.classList.remove('drag-over-top', 'drag-over-bottom');
-          if (!draggedTaskId || draggedTaskId === task.id) return;
-          reorderTasks(draggedTaskId, task.id, dropPosition);
-        });
-
-        // Touch drag support on handle for mobile/tablet devices
-        setupTouchReorder(dragHandle, row, task.id);
-
-        // Checkbox + Tier + Text
-        const leftWrap = document.createElement('div');
-        leftWrap.className = 'flex items-start sm:items-center gap-3 flex-1 min-w-0 cursor-pointer select-none';
-        leftWrap.addEventListener('click', () => toggleTask(task.id));
-
-        const checkbox = document.createElement('button');
-        checkbox.type = 'button';
-        checkbox.setAttribute('aria-label', task.completed ? 'Mark incomplete' : 'Mark complete');
-        checkbox.className = `mt-0.5 sm:mt-0 w-6 h-6 shrink-0 rounded-md border-2 border-[#111111] flex items-center justify-center transition-all ${
-          task.completed
-            ? 'bg-[#FF3B1D] text-white'
-            : 'bg-white group-hover:border-[#0047FF]'
-        }`;
-        checkbox.innerHTML = task.completed
-          ? `<svg class="w-4 h-4 stroke-[3]" viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="20 6 9 17 4 12"></polyline></svg>`
-          : '';
-
-        const contentCol = document.createElement('div');
-        contentCol.className = 'flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-2.5 min-w-0 flex-1';
-
-        const indexTag = document.createElement('span');
-        indexTag.className = 'font-mono-code text-[11px] font-bold text-[#666666] shrink-0';
-        indexTag.textContent = String(idx + 1).padStart(2, '0');
-
-        const tierBadge = document.createElement('span');
-        tierBadge.className = `self-start sm:self-auto font-mono-code text-[10px] font-bold uppercase px-2 py-0.5 rounded border ${tierMeta.badgeClass} shrink-0`;
-        tierBadge.textContent = tierMeta.label;
-
-        const textSpan = document.createElement('span');
-        textSpan.className = `text-sm sm:text-[15px] font-semibold leading-snug break-words ${
-          task.completed ? 'line-through text-[#777777]' : 'text-[#111111]'
-        }`;
-        textSpan.textContent = task.text;
-
-        contentCol.appendChild(indexTag);
-        contentCol.appendChild(tierBadge);
-        contentCol.appendChild(textSpan);
-
-        leftWrap.appendChild(checkbox);
-        leftWrap.appendChild(contentCol);
-
-        // Edit & Delete actions
-        const actionsWrap = document.createElement('div');
-        actionsWrap.className = 'flex items-center gap-1.5 shrink-0';
-
-        const editBtn = document.createElement('button');
-        editBtn.type = 'button';
-        editBtn.title = 'Edit task';
-        editBtn.className = 'font-mono-code text-[11px] font-bold uppercase px-2.5 py-1.5 rounded-md border border-[#111111] bg-white hover:bg-[#0047FF] hover:text-white transition-colors cursor-pointer';
-        editBtn.textContent = 'EDIT';
-        editBtn.addEventListener('click', (e) => {
-          e.stopPropagation();
-          openEditModal(task.id);
-        });
-
-        const delBtn = document.createElement('button');
-        delBtn.type = 'button';
-        delBtn.title = 'Delete task';
-        delBtn.className = 'font-mono-code text-[11px] font-bold uppercase px-2.5 py-1.5 rounded-md border border-[#111111] bg-white hover:bg-[#FF3B1D] hover:text-white transition-colors cursor-pointer';
-        delBtn.textContent = 'DEL';
-        delBtn.addEventListener('click', (e) => {
-          e.stopPropagation();
-          deleteTask(task.id);
-        });
-
-        actionsWrap.appendChild(editBtn);
-        actionsWrap.appendChild(delBtn);
-
-        row.appendChild(dragHandle);
-        row.appendChild(leftWrap);
-        row.appendChild(actionsWrap);
-        listEl.appendChild(row);
-      });
-
-      updateProgress();
-    }
-
-    // Touch drag reordering for touchscreens
-    function setupTouchReorder(handleEl, rowEl, sourceId) {
-      let touchTargetId = null;
-      let touchPos = 'bottom';
-
-      handleEl.addEventListener('touchstart', (e) => {
-        e.stopPropagation();
-        rowEl.classList.add('dragging');
-      }, { passive: true });
-
-      handleEl.addEventListener('touchmove', (e) => {
-        e.preventDefault();
-        const touch = e.touches[0];
-        const elemBelow = document.elementFromPoint(touch.clientX, touch.clientY);
-        const targetRow = elemBelow ? elemBelow.closest('.task-row') : null;
-
-        document.querySelectorAll('.task-row').forEach(r => {
-          r.classList.remove('drag-over-top', 'drag-over-bottom');
-        });
-
-        if (targetRow && targetRow.dataset.id && targetRow.dataset.id !== sourceId) {
-          touchTargetId = targetRow.dataset.id;
-          const rect = targetRow.getBoundingClientRect();
-          touchPos = touch.clientY < rect.top + rect.height / 2 ? 'top' : 'bottom';
-          targetRow.classList.add(touchPos === 'top' ? 'drag-over-top' : 'drag-over-bottom');
-        } else {
-          touchTargetId = null;
-        }
-      }, { passive: false });
-
-      handleEl.addEventListener('touchend', () => {
-        rowEl.classList.remove('dragging');
-        document.querySelectorAll('.task-row').forEach(r => {
-          r.classList.remove('drag-over-top', 'drag-over-bottom');
-        });
-        if (touchTargetId) {
-          reorderTasks(sourceId, touchTargetId, touchPos);
-          touchTargetId = null;
-        }
-      });
-    }
-
-    // =========================================================================
-    // 5. TASK MUTATIONS (AUTO TIER PLACEMENT + MANUAL REORDER)
-    // =========================================================================
-    function reorderTasks(sourceId, targetId, position) {
-      const fromIndex = tasks.findIndex(t => t.id === sourceId);
-      if (fromIndex === -1) return;
-
-      const [movedItem] = tasks.splice(fromIndex, 1);
-      let toIndex = tasks.findIndex(t => t.id === targetId);
-      if (toIndex === -1) {
-        tasks.push(movedItem);
-      } else {
-        if (position === 'bottom') toIndex += 1;
-        tasks.splice(toIndex, 0, movedItem);
-      }
-
-      const now = Date.now();
-      movedItem.updatedAt = now;
-      tasks = reindexTasks(tasks);
-      persistTasks('CUSTOM ORDER SAVED');
-      renderTasks();
-    }
-
-    function toggleTask(id) {
-      const now = Date.now();
-      tasks = tasks.map(t => (t.id === id ? { ...t, completed: !t.completed, updatedAt: now } : t));
-      persistTasks('STATUS UPDATED');
-      renderTasks();
-    }
-
-    function addTask(text, tier) {
-      const trimmed = text.trim();
-      if (!trimmed) return;
-      const targetTier = TIER_STYLES[tier] ? tier : 'TIER 02';
-      const targetRank = getTierRank(targetTier);
-      const now = Date.now();
-
-      const newTask = {
-        id: 'task-' + now + '-' + Math.random().toString(36).slice(2, 6),
-        text: trimmed,
-        tier: targetTier,
-        completed: false,
-        orderIndex: tasks.length,
-        updatedAt: now
-      };
-
-      // Automatically insert at the end of the selected tier group (Tier 01 -> Tier 02 -> Tier 03)
-      let insertIndex = tasks.length;
-      for (let i = 0; i < tasks.length; i++) {
-        if (getTierRank(tasks[i].tier) > targetRank) {
-          insertIndex = i;
-          break;
-        }
-      }
-
-      tasks.splice(insertIndex, 0, newTask);
-      tasks = reindexTasks(tasks);
-      persistTasks(`ADDED TO ${targetTier}`);
-      renderTasks();
-    }
-
-    function deleteTask(id) {
-      tasks = tasks.filter(t => t.id !== id);
-      tasks = reindexTasks(tasks);
-      persistTasks('TASK REMOVED');
-      renderTasks();
-    }
-
-    function openEditModal(id) {
-      const task = tasks.find(t => t.id === id);
-      if (!task) return;
-      editingTaskId = id;
-      document.getElementById('edit-tier-select').value = task.tier;
-      document.getElementById('edit-task-input').value = task.text;
-
-      const modal = document.getElementById('edit-modal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-      document.getElementById('edit-task-input').focus();
-    }
-
-    function closeEditModal() {
-      editingTaskId = null;
-      const modal = document.getElementById('edit-modal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-    }
-
-    // =========================================================================
-    // 6. EXPORT / IMPORT JSON BACKUP
-    // =========================================================================
-    function exportTasksJson() {
-      const payload = {
-        exportedAt: new Date().toISOString(),
-        spaceKey: syncConfig.spaceKey,
-        tasks
-      };
-      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = `daily-operations-ledger-${new Date().toISOString().slice(0, 10)}.json`;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      URL.revokeObjectURL(url);
-      flashStatus('JSON EXPORTED');
-    }
-
-    function importTasksJson(file) {
-      const reader = new FileReader();
-      reader.onload = () => {
-        try {
-          const parsed = JSON.parse(String(reader.result || '{}'));
-          const importedArray = Array.isArray(parsed)
-            ? parsed
-            : (Array.isArray(parsed.tasks) ? parsed.tasks : null);
-
-          if (!importedArray) {
-            setDrawerFeedback('Invalid JSON format: expected a task list.', true);
-            return;
-          }
-
-          const now = Date.now();
-          const stamped = importedArray.map((item, idx) => ({
-            ...normalizeTask(item, idx),
-            updatedAt: now
-          }));
-
-          tasks = mergeTasksByTimestamp(tasks, stamped);
-          persistTasks('IMPORTED JSON BACKUP');
-          renderTasks();
-          setDrawerFeedback(`Imported ${stamped.length} tasks and saved locally.`, false);
-        } catch (err) {
-          setDrawerFeedback('Could not parse JSON file.', true);
-        }
-      };
-      reader.readAsText(file);
-    }
-
-    function setDrawerFeedback(msg, isError = false) {
-      const el = document.getElementById('sync-drawer-feedback');
-      if (!el) return;
-      el.textContent = msg;
-      el.className = isError
-        ? 'font-mono-code text-[11px] text-[#FF3B1D] font-semibold min-h-[16px]'
-        : 'font-mono-code text-[11px] text-[#0047FF] font-semibold min-h-[16px]';
-    }
-
-    // =========================================================================
-    // 7. EVENT LISTENERS
-    // =========================================================================
-    document.getElementById('toggle-sync-drawer-btn').addEventListener('click', () => {
-      document.getElementById('sync-drawer').classList.toggle('hidden');
-      updateSyncIndicator(
-        cloudBridge ? (navigator.onLine ? 'CLOUD SYNC' : 'OFFLINE CACHE') : 'LOCAL-ONLY',
-        cloudBridge ? (navigator.onLine ? '#22C55E' : '#FF3B1D') : '#F59E0B',
-        cloudBridge ? 'FIRESTORE + LOCAL' : 'LOCALSTORAGE'
-      );
-    });
-
-    document.getElementById('close-sync-drawer-btn').addEventListener('click', () => {
-      document.getElementById('sync-drawer').classList.add('hidden');
-    });
-
-    document.getElementById('add-task-form').addEventListener('submit', (e) => {
-      e.preventDefault();
-      const input = document.getElementById('new-task-input');
-      const tier = document.getElementById('tier-select').value;
-      addTask(input.value, tier);
-      input.value = '';
-    });
-
-    document.getElementById('edit-task-form').addEventListener('submit', (e) => {
-      e.preventDefault();
-      if (!editingTaskId) return;
-      const updatedText = document.getElementById('edit-task-input').value.trim();
-      const updatedTier = document.getElementById('edit-tier-select').value;
-      if (!updatedText) return;
-
-      const existing = tasks.find(t => t.id === editingTaskId);
-      if (!existing) return;
-
-      const now = Date.now();
-      const tierChanged = existing.tier !== updatedTier;
-
-      if (tierChanged) {
-        tasks = tasks.filter(t => t.id !== editingTaskId);
-        const movedTask = { ...existing, text: updatedText, tier: updatedTier, updatedAt: now };
-        const targetRank = getTierRank(updatedTier);
-        let insertIndex = tasks.length;
-        for (let i = 0; i < tasks.length; i++) {
-          if (getTierRank(tasks[i].tier) > targetRank) {
-            insertIndex = i;
-            break;
-          }
-        }
-        tasks.splice(insertIndex, 0, movedTask);
-      } else {
-        tasks = tasks.map(t =>
-          t.id === editingTaskId ? { ...t, text: updatedText, tier: updatedTier, updatedAt: now } : t
-        );
-      }
-
-      tasks = reindexTasks(tasks);
-      persistTasks(tierChanged ? `MOVED TO ${updatedTier}` : 'ENTRY UPDATED');
-      renderTasks();
-      closeEditModal();
-    });
-
-    document.getElementById('cancel-edit-btn').addEventListener('click', closeEditModal);
-    document.getElementById('close-modal-btn').addEventListener('click', closeEditModal);
-
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') closeEditModal();
-    });
-
-    document.getElementById('autosort-btn').addEventListener('click', () => {
-      const now = Date.now();
-      tasks = sortTasksByTier(tasks).map(t => ({ ...t, updatedAt: now }));
-      persistTasks('SORTED TIER 01 → 02 → 03');
-      renderTasks();
-    });
-
-    document.querySelectorAll('.filter-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        currentFilter = btn.dataset.filter;
-        document.querySelectorAll('.filter-btn').forEach(b => {
-          b.classList.remove('bg-[#111111]', 'text-white');
-          b.classList.add('bg-white', 'text-[#111111]');
-        });
-        btn.classList.remove('bg-white', 'text-[#111111]');
-        btn.classList.add('bg-[#111111]', 'text-white');
-        renderTasks();
-      });
-    });
-
-    document.getElementById('reset-defaults-btn').addEventListener('click', () => {
-      const now = Date.now();
-      tasks = sortTasksByTier(
-        DEFAULT_TASKS.map((t, i) => ({ ...normalizeTask(t, i), updatedAt: now }))
-      );
-      persistTasks('RESTORED DEFAULT LIST');
-      renderTasks();
-    });
-
-    document.getElementById('export-json-btn').addEventListener('click', exportTasksJson);
-
-    document.getElementById('import-json-input').addEventListener('change', (e) => {
-      const file = e.target.files && e.target.files[0];
-      if (file) importTasksJson(file);
-      e.target.value = '';
-    });
-
-    // React when another browser tab updates localStorage
-    window.addEventListener('storage', (e) => {
-      if (e.key === STORAGE_KEY && e.newValue) {
-        try {
-          const parsed = JSON.parse(e.newValue);
-          if (Array.isArray(parsed)) {
-            tasks = mergeTasksByTimestamp(tasks, parsed);
-            renderTasks();
-            setLastSyncTime('TAB SYNC');
-          }
-        } catch (err) {
-          console.error('Storage event parse error:', err);
-        }
-      }
-    });
-
     window.addEventListener('online', () => {
       updateSyncIndicator(
-        cloudBridge ? 'CLOUD SYNC' : 'LOCAL-ONLY',
+        cloudBridge ? 'SYNCED' : 'LOCAL-ONLY',
         cloudBridge ? '#22C55E' : '#F59E0B',
         cloudBridge ? 'FIRESTORE + LOCAL' : 'LOCALSTORAGE'
       );
       if (cloudBridge && typeof cloudBridge.pushAll === 'function') {
         cloudBridge.pushAll(tasks).catch(() => {});
       }
-      flashStatus('BACK ONLINE');
+      flashStatus('BACK ONLINE · SYNCED');
     });
 
     window.addEventListener('offline', () => {
       updateSyncIndicator(
-        cloudBridge ? 'OFFLINE CACHE' : 'LOCAL-ONLY',
+        cloudBridge ? 'OFFLINE/QUEUED' : 'LOCAL-ONLY',
         '#FF3B1D',
-        cloudBridge ? 'FIRESTORE OFFLINE' : 'LOCALSTORAGE'
+        cloudBridge ? 'FIRESTORE OFFLINE/QUEUED' : 'LOCALSTORAGE'
       );
-      flashStatus('OFFLINE MODE ACTIVE');
+      flashStatus('OFFLINE/QUEUED ACTIVE');
     });
 
     // Initial boot (localStorage first so UI renders instantaneously offline)
     loadSyncConfig();
     loadLocalTasks();
     renderTasks();
-    updateSyncIndicator('LOCAL-ONLY', '#F59E0B', 'LOCALSTORAGE');
+    updateSyncIndicator('OFFLINE/QUEUED', '#F59E0B', 'LOCALSTORAGE');
   </script>
 
   <!-- ======================================================================= -->
   <!-- 8. OPTIONAL FIREBASE FIRESTORE OFFLINE-FIRST SYNC MODULE                -->
   <!-- ======================================================================= -->
   <script type="module">
-    import { initializeApp, getApps, deleteApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { initializeApp, deleteApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import {
-      getFirestore,
       initializeFirestore,
       persistentLocalCache,
       persistentMultipleTabManager,
       doc,
       setDoc,
       onSnapshot
-    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const FIRESTORE_COLLECTION = 'ledgers';
+    const DEFAULT_LEDGER_DOC_ID = 'youssef-daily-ops';
 
     let activeUnsubscribe = null;
     let activeAppInstance = null;
 
     // Parse either strict JSON or a JS object literal pasted from Firebase Console
     function parseFirebaseConfigInput(rawText) {
-      const cleaned = rawText.trim();
-      if (!cleaned) return null;
+      const cleaned = (rawText || '').trim();
+      if (!cleaned) return { ...DEFAULT_FIREBASE_CONFIG };
 
       try {
         return JSON.parse(cleaned);
@@ -1128,7 +595,7 @@
         activeAppInstance = null;
       }
 
-      const safeSpace = (spaceKey || 'youssef-daily-ledger').replace(/[^a-zA-Z0-9_-]/g, '_');
+      const safeSpace = (spaceKey || DEFAULT_LEDGER_DOC_ID).replace(/[^a-zA-Z0-9_-]/g, '_') || DEFAULT_LEDGER_DOC_ID;
       const appName = 'ledger-sync-' + Date.now();
       activeAppInstance = initializeApp(configObj, appName);
 
@@ -1139,20 +606,29 @@
         })
       });
 
-      const ledgerDocRef = doc(db, 'daily_ledgers', safeSpace);
+      const ledgerDocRef = doc(db, FIRESTORE_COLLECTION, safeSpace);
 
       async function pushAll(currentTasks) {
-        await setDoc(ledgerDocRef, {
-          spaceKey: safeSpace,
-          updatedAt: Date.now(),
-          tasks: currentTasks
-        }, { merge: true });
-        setLastSyncTime('CLOUD PUSH');
-        updateSyncIndicator(
-          navigator.onLine ? 'CLOUD SYNC' : 'OFFLINE CACHE',
-          navigator.onLine ? '#22C55E' : '#FF3B1D',
-          'FIRESTORE + LOCAL'
-        );
+        try {
+          await setDoc(ledgerDocRef, {
+            spaceKey: safeSpace,
+            updatedAt: Date.now(),
+            tasks: currentTasks
+          }, { merge: true });
+
+          const statusLabel = navigator.onLine ? 'SYNCED' : 'OFFLINE/QUEUED';
+          setLastSyncTime(navigator.onLine ? 'CLOUD PUSH' : 'QUEUED');
+          updateSyncIndicator(
+            statusLabel,
+            navigator.onLine ? '#22C55E' : '#FF3B1D',
+            'FIRESTORE + LOCAL'
+          );
+        } catch (err) {
+          console.error('Firestore setDoc error:', err);
+          updateSyncIndicator('ERROR', '#FF3B1D', 'FIRESTORE');
+          setDrawerFeedback('Sync error: ' + err.message, true);
+          throw err;
+        }
       }
 
       // Listen to real-time updates (including local cache writes while offline)
@@ -1160,31 +636,32 @@
         ledgerDocRef,
         { includeMetadataChanges: true },
         (snap) => {
-          if (!snap.exists()) return;
-          const data = snap.data() || {};
-          if (Array.isArray(data.tasks)) {
-            const merged = mergeTasksByTimestamp(tasks, data.tasks);
-            const changed = JSON.stringify(merged) !== JSON.stringify(tasks);
-            if (changed) {
-              tasks = merged;
-              writeLocalStorageOnly();
-              renderTasks();
-              flashStatus('SYNCED FROM CLOUD');
+          if (snap.exists()) {
+            const data = snap.data() || {};
+            if (Array.isArray(data.tasks)) {
+              const merged = mergeTasksByTimestamp(tasks, data.tasks);
+              const changed = JSON.stringify(merged) !== JSON.stringify(tasks);
+              if (changed) {
+                tasks = merged;
+                writeLocalStorageOnly();
+                renderTasks();
+                flashStatus('SYNCED FROM CLOUD');
+              }
             }
           }
 
-          const fromCache = snap.metadata.fromCache;
+          const isOfflineOrQueued = snap.metadata.fromCache || snap.metadata.hasPendingWrites || !navigator.onLine;
           updateSyncIndicator(
-            fromCache ? 'OFFLINE CACHE' : 'CLOUD SYNC',
-            fromCache ? '#FF3B1D' : '#22C55E',
+            isOfflineOrQueued ? 'OFFLINE/QUEUED' : 'SYNCED',
+            isOfflineOrQueued ? '#FF3B1D' : '#22C55E',
             'FIRESTORE + LOCAL'
           );
-          setLastSyncTime(fromCache ? 'CACHE' : 'LIVE CLOUD');
+          setLastSyncTime(isOfflineOrQueued ? 'QUEUED/CACHE' : 'SYNCED');
         },
         (err) => {
           console.error('Firestore snapshot error:', err);
           setDrawerFeedback('Firestore sync error: ' + err.message, true);
-          updateSyncIndicator('SYNC ERROR', '#FF3B1D', 'FIRESTORE');
+          updateSyncIndicator('ERROR', '#FF3B1D', 'FIRESTORE');
         }
       );
 
@@ -1195,26 +672,28 @@
         }
       };
 
-      // Immediately push current local tasks so both devices converge
+      // Push current local tasks and merge with any existing cloud document
       await pushAll(tasks);
-      setDrawerFeedback(`Connected to Firestore space "${safeSpace}" with offline cache.`, false);
+      setDrawerFeedback(`Connected to Firestore (${FIRESTORE_COLLECTION}/${safeSpace}) with offline cache.`, false);
     }
 
     // Bind Sync form & buttons
     document.getElementById('firebase-config-form').addEventListener('submit', async (e) => {
       e.preventDefault();
       const rawCfg = document.getElementById('firebase-config-input').value;
-      const spaceKey = document.getElementById('ledger-space-input').value.trim() || 'youssef-daily-ledger';
+      const spaceKey = document.getElementById('ledger-space-input').value.trim() || DEFAULT_LEDGER_DOC_ID;
 
       let parsedCfg = null;
       try {
         parsedCfg = parseFirebaseConfigInput(rawCfg);
       } catch (err) {
+        updateSyncIndicator('ERROR', '#FF3B1D', 'CONFIG PARSE');
         setDrawerFeedback('Could not parse Firebase config. Check syntax and try again.', true);
         return;
       }
 
       if (!parsedCfg || !parsedCfg.apiKey || !parsedCfg.projectId) {
+        updateSyncIndicator('ERROR', '#FF3B1D', 'CONFIG INVALID');
         setDrawerFeedback('Firebase config must include at least apiKey and projectId.', true);
         return;
       }
@@ -1226,6 +705,7 @@
       try {
         await connectFirestoreSync(parsedCfg, spaceKey);
       } catch (err) {
+        updateSyncIndicator('ERROR', '#FF3B1D', 'FIRESTORE');
         setDrawerFeedback('Connection failed: ' + err.message, true);
       }
     });
@@ -1255,26 +735,31 @@
       if (cloudBridge && typeof cloudBridge.forceSync === 'function') {
         try {
           await cloudBridge.forceSync();
-          setDrawerFeedback('Manual sync completed.', false);
+          setDrawerFeedback('Sync completed.', false);
         } catch (err) {
-          setDrawerFeedback('Saved locally; cloud sync pending: ' + err.message, true);
+          updateSyncIndicator('ERROR', '#FF3B1D', 'FIRESTORE');
+          setDrawerFeedback('Saved locally; cloud sync error: ' + err.message, true);
         }
       } else {
         setDrawerFeedback('Saved locally in browser storage (no cloud config set).', false);
       }
     });
 
-    // Auto-connect on load if a valid Firebase config is already stored
-    if (syncConfig.firebaseConfigRaw && syncConfig.firebaseConfigRaw.trim()) {
-      try {
-        const cfg = parseFirebaseConfigInput(syncConfig.firebaseConfigRaw);
-        if (cfg && cfg.apiKey && cfg.projectId) {
-          connectFirestoreSync(cfg, syncConfig.spaceKey).catch(err => {
-            console.error('Auto-connect failed:', err);
-          });
-        }
-      } catch (_) {}
+    // Auto-connect on load using your Firebase config
+if (syncConfig.firebaseConfigRaw && syncConfig.firebaseConfigRaw.trim()) {
+  try {
+    const cfg = parseFirebaseConfigInput(syncConfig.firebaseConfigRaw);
+    if (cfg && cfg.apiKey && cfg.projectId) {
+      connectFirestoreSync(cfg, syncConfig.spaceKey).catch((err) => {
+        console.error('Auto connect failed:', err);
+        updateSyncIndicator('ERROR', '#FF3B1D', 'FIRESTORE');
+      });
     }
+  } catch (err) {
+    console.error('Invalid saved Firebase config:', err);
+    updateSyncIndicator('ERROR', '#FF3B1D', 'CONFIG');
+  }
+}
   </script>
 </body>
 </html>

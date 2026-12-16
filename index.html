@@ -1275,6 +1275,82 @@
       navigator.onLine ? '#22C55E' : '#F59E0B',
       'LOCALSTORAGE'
     );
+
+    // Register lightweight inline Blob service worker when online so page/assets can reload offline
+    (function registerOfflineAssetWorker() {
+      try {
+        if (!('serviceWorker' in navigator) || !window.isSecureContext) return;
+        if (!navigator.onLine) return;
+
+        const swCode = `
+          const CACHE_NAME = 'ops-ledger-shell-v1';
+          self.addEventListener('install', (event) => {
+            event.waitUntil(
+              caches.open(CACHE_NAME).then((cache) => {
+                const urls = [self.location.href];
+                if (event.target && event.target.registration && event.target.registration.scope) {
+                  urls.unshift(event.target.registration.scope);
+                }
+                return cache.addAll(urls).catch(() => {});
+              })
+            );
+            self.skipWaiting();
+          });
+
+          self.addEventListener('activate', (event) => {
+            event.waitUntil(
+              caches.keys().then((keys) =>
+                Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+              )
+            );
+            self.clients.claim();
+          });
+
+          self.addEventListener('fetch', (event) => {
+            if (event.request.method !== 'GET') return;
+            const url = new URL(event.request.url);
+            if (url.origin !== self.location.origin) return;
+
+            event.respondWith(
+              fetch(event.request)
+                .then((response) => {
+                  if (response && response.status === 200) {
+                    const copy = response.clone();
+                    caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy)).catch(() => {});
+                  }
+                  return response;
+                })
+                .catch(() => caches.match(event.request).then((cached) => cached || caches.match('./')))
+            );
+          });
+        `;
+
+        const blob = new Blob([swCode], { type: 'application/javascript' });
+        const swUrl = URL.createObjectURL(blob);
+
+        navigator.serviceWorker.register(swUrl)
+          .then((reg) => {
+            reg.addEventListener('updatefound', () => {
+              const installing = reg.installing;
+              if (installing) {
+                installing.addEventListener('statechange', () => {
+                  if (installing.state === 'installed') {
+                    console.info('Offline shell cache ready.');
+                  }
+                });
+              }
+            });
+          })
+          .catch((swErr) => {
+            console.warn('Service worker registration skipped/fallback:', swErr);
+          })
+          .finally(() => {
+            setTimeout(() => URL.revokeObjectURL(swUrl), 15000);
+          });
+      } catch (err) {
+        console.warn('Service worker setup fallback:', err);
+      }
+    })();
   </script>
 
   <!-- 7. Firebase Firestore v10.12.2 Offline-First Sync & Tombstone Merge Engine -->
@@ -1289,114 +1365,38 @@
     let onSnapshot = null;
     let firebaseSdkReady = false;
 
-    try {
-      const appMod = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js");
-      const fsMod = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js");
-      initializeApp = appMod.initializeApp;
-      deleteApp = appMod.deleteApp;
-      initializeFirestore = fsMod.initializeFirestore;
-      persistentLocalCache = fsMod.persistentLocalCache;
-      persistentMultipleTabManager = fsMod.persistentMultipleTabManager;
-      doc = fsMod.doc;
-      setDoc = fsMod.setDoc;
-      onSnapshot = fsMod.onSnapshot;
-      firebaseSdkReady = true;
-    } catch (sdkErr) {
-      // Offline or blocked CDN: keep local ledger 100% functional without blocking UI
-      console.warn('Firebase SDK unavailable offline (local ledger remains active):', sdkErr);
-      updateSyncIndicator('OFFLINE/QUEUED', '#F59E0B', 'LOCALSTORAGE (OFFLINE)');
-    }
-
-    const FIRESTORE_COLLECTION = 'ledgers';
-    const DEFAULT_DOC_ID = 'youssef-daily-ops';
-
-    let activeUnsubscribe = null;
-    let activeAppInstance = null;
-
-    function parseFirebaseConfigInput(rawText) {
-      const cleaned = (rawText || '').trim();
-      if (!cleaned) return { ...DEFAULT_FIREBASE_CONFIG };
-
+    async function loadFirebaseModulesResiliently() {
       try {
-        return JSON.parse(cleaned);
-      } catch (_) {
-        const stripped = cleaned
-          .replace(/^(?:export\s+)?(?:const|let|var)\s+\w+\s*=\s*/i, '')
-          .replace(/;\s*$/, '');
-        const jsonLike = stripped
-          .replace(/([{,]\s*)([a-zA-Z0-9_]+)\s*:/g, '$1"$2":')
-          .replace(/'([^']*)'/g, '"$1"')
-          .replace(/,\s*([}\]])/g, '$1');
-        return JSON.parse(jsonLike);
-      }
-    }
-
-    async function teardownFirestore() {
-      if (activeUnsubscribe) {
-        try {
-          activeUnsubscribe();
-        } catch (_) {}
-        activeUnsubscribe = null;
-      }
-      if (activeAppInstance && typeof deleteApp === 'function') {
-        try {
-          await deleteApp(activeAppInstance);
-        } catch (_) {}
-        activeAppInstance = null;
-      }
-      cloudBridge = null;
-    }
-
-    async function connectFirestoreSync(configObj, spaceKey) {
-      if (!firebaseSdkReady || typeof initializeApp !== 'function') {
-        updateSyncIndicator('OFFLINE/QUEUED', '#F59E0B', 'LOCALSTORAGE (OFFLINE)');
-        setDrawerFeedback('Offline mode active: edits save locally and sync when online.', false);
-        return;
-      }
-
-      await teardownFirestore();
-
-      const safeSpace = (spaceKey || DEFAULT_DOC_ID).replace(/[^a-zA-Z0-9_-]/g, '_') || DEFAULT_DOC_ID;
-      const appName = 'ops-ledger-' + Date.now();
-      activeAppInstance = initializeApp(configObj, appName);
-
-      const db = initializeFirestore(activeAppInstance, {
-        localCache: persistentLocalCache({
-          tabManager: persistentMultipleTabManager()
-        })
-      });
-
-      const docRef = doc(db, FIRESTORE_COLLECTION, safeSpace);
-
-      async function pushAll(snapshotObj) {
         if (!navigator.onLine) {
-          updateSyncIndicator('OFFLINE/QUEUED', '#F59E0B', 'FIRESTORE OFFLINE/QUEUED');
-          return;
+          firebaseSdkReady = false;
+          updateSyncIndicator('OFFLINE/QUEUED', '#F59E0B', 'LOCALSTORAGE (OFFLINE)');
+          return false;
         }
-        const payload = snapshotObj || buildSnapshotPayload();
-        try {
-          await setDoc(docRef, {
-            tasks: reindexTasks(payload.tasks),
-            deletedIds: normalizeTombstones(payload.deletedIds),
-            updatedAt: payload.updatedAt || Date.now(),
-            deviceId: payload.deviceId || DEVICE_ID
-          }, { merge: true });
 
-          setLastSyncTime('CLOUD PUSH');
-          updateSyncIndicator('SYNCED', '#22C55E', 'FIRESTORE + LOCAL');
-        } catch (err) {
-          console.warn('Firestore push failed (kept locally):', err);
-          updateSyncIndicator(navigator.onLine ? 'ERROR' : 'OFFLINE/QUEUED', navigator.onLine ? '#FF3B1D' : '#F59E0B', 'FIRESTORE');
-          setDrawerFeedback('Sync paused: ' + err.message, true);
-        }
+        const [appMod, fsMod] = await Promise.all([
+          import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js"),
+          import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js")
+        ]);
+
+        initializeApp = appMod.initializeApp;
+        deleteApp = appMod.deleteApp;
+        initializeFirestore = fsMod.initializeFirestore;
+        persistentLocalCache = fsMod.persistentLocalCache;
+        persistentMultipleTabManager = fsMod.persistentMultipleTabManager;
+        doc = fsMod.doc;
+        setDoc = fsMod.setDoc;
+        onSnapshot = fsMod.onSnapshot;
+        firebaseSdkReady = true;
+        return true;
+      } catch (sdkErr) {
+        firebaseSdkReady = false;
+        console.warn('Firebase SDK unavailable offline or blocked (local ledger remains active):', sdkErr);
+        updateSyncIndicator('OFFLINE/QUEUED', '#F59E0B', 'LOCALSTORAGE (OFFLINE)');
+        return false;
       }
+    }
 
-      activeUnsubscribe = onSnapshot(
-        docRef,
-        { includeMetadataChanges: true },
-        (snap) => {
-          try {
-            if (snap.exists()) {
+    await loadFirebaseModulesResiliently();
               const data = snap.data() || {};
               const remoteTasks = Array.isArray(data.tasks) ? data.tasks : [];
               const remoteTombstones = normalizeTombstones(data.deletedIds);
@@ -1481,6 +1481,9 @@
       setDrawerFeedback('Connecting to Firestore...', false);
 
       try {
+        if (!firebaseSdkReady && navigator.onLine) {
+          await loadFirebaseModulesResiliently();
+        }
         await connectFirestoreSync(parsedCfg, spaceKey);
       } catch (err) {
         updateSyncIndicator(navigator.onLine ? 'ERROR' : 'OFFLINE/QUEUED', navigator.onLine ? '#FF3B1D' : '#F59E0B', 'FIRESTORE');
@@ -1512,16 +1515,25 @@
         setDrawerFeedback('Offline: saved locally; will sync automatically when back online.', false);
         return;
       }
-      if (cloudBridge && typeof cloudBridge.forceSync === 'function') {
-        try {
+      try {
+        if (!firebaseSdkReady && syncConfig.firebaseConfigRaw && syncConfig.firebaseConfigRaw.trim()) {
+          const loaded = await loadFirebaseModulesResiliently();
+          if (loaded) {
+            const cfg = parseFirebaseConfigInput(syncConfig.firebaseConfigRaw);
+            if (cfg && cfg.apiKey && cfg.projectId) {
+              await connectFirestoreSync(cfg, syncConfig.spaceKey);
+            }
+          }
+        }
+        if (cloudBridge && typeof cloudBridge.forceSync === 'function') {
           await cloudBridge.forceSync();
           setDrawerFeedback('Force sync completed.', false);
-        } catch (err) {
-          updateSyncIndicator('ERROR', '#FF3B1D', 'FIRESTORE');
-          setDrawerFeedback('Saved locally; cloud sync error: ' + err.message, true);
+        } else {
+          setDrawerFeedback('Saved locally in browser storage.', false);
         }
-      } else {
-        setDrawerFeedback('Saved locally in browser storage.', false);
+      } catch (err) {
+        updateSyncIndicator('ERROR', '#FF3B1D', 'FIRESTORE');
+        setDrawerFeedback('Saved locally; cloud sync error: ' + err.message, true);
       }
     });
 

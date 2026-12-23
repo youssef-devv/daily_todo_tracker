@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ops-ledger-shell-v2';
+const CACHE_NAME = 'ops-ledger-shell-v3';
 const SHELL = new URL('./', self.location).href;
 
 self.addEventListener('install', (event) => {
@@ -24,8 +24,11 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return;
   if (new URL(req.url).origin !== self.location.origin) return;
 
+  // Always revalidate with the server when online, so a new index.html shows up right away
+  const fresh = req.mode === 'navigate' ? fetch(req.url, { cache: 'no-cache' }) : fetch(req, { cache: 'no-cache' });
+
   event.respondWith(
-    fetch(req)
+    fresh
       .then((res) => {
         if (res.status === 200) {
           const copy = res.clone();

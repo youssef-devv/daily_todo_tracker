@@ -83,7 +83,42 @@
     }
 
     .cal-selected {
-      box-shadow: inset 0 0 0 3px #0047FF;
+      outline: 3px solid #0047FF;
+      outline-offset: -3px;
+    }
+
+    .cal-ramadan {
+      box-shadow: inset 0 4px 0 #F59E0B;
+    }
+
+    .cal-white-mini {
+      box-shadow: inset 0 0 0 2px #F59E0B;
+    }
+
+    /* Wide, Google-Calendar-like layout on PC screens for the Calendar and Habits tabs */
+    @media (min-width: 1024px) {
+      main.layout-wide {
+        max-width: none !important;
+      }
+      body.wide-active {
+        align-items: flex-start !important;
+        padding: 14px 18px !important;
+      }
+      .cal-layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 390px;
+        align-items: stretch;
+      }
+      .cal-side {
+        border-top: 0 !important;
+        border-left: 2px solid #111111;
+      }
+      .cal-month-cell {
+        min-height: max(92px, calc((100vh - 360px) / var(--cal-rows, 5))) !important;
+      }
+      .cal-week-col {
+        min-height: calc(100vh - 420px);
+      }
     }
 
     ::-webkit-scrollbar {
@@ -100,7 +135,7 @@
     }
   </style>
   <style>/* Tailwind, compiled and inlined so it works offline */
-*,:after,:before{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgba(59,130,246,.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgba(59,130,246,.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/*! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com*/*,:after,:before{box-sizing:border-box;border:0 solid #e5e7eb}:after,:before{--tw-content:""}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;-o-tab-size:4;tab-size:4;font-family:ui-sans-serif,system-ui,sans-serif,Apple Color Emoji,Segoe UI Emoji,Segoe UI Symbol,Noto Color Emoji;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,Liberation Mono,Courier New,monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0}fieldset,legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::-moz-placeholder,textarea::-moz-placeholder{opacity:1;color:#9ca3af}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.container{width:100%}@media (min-width:640px){.container{max-width:640px}}@media (min-width:768px){.container{max-width:768px}}@media (min-width:1024px){.container{max-width:1024px}}@media (min-width:1280px){.container{max-width:1280px}}@media (min-width:1536px){.container{max-width:1536px}}.fixed{position:fixed}.inset-0{inset:0}.z-50{z-index:50}.mb-1{margin-bottom:.25rem}.mb-1\.5{margin-bottom:.375rem}.mb-5{margin-bottom:1.25rem}.ml-1{margin-left:.25rem}.mt-0\.5{margin-top:.125rem}.mt-1{margin-top:.25rem}.mt-2\.5{margin-top:.625rem}.mt-3{margin-top:.75rem}.block{display:block}.inline-block{display:inline-block}.flex{display:flex}.\!grid{display:grid!important}.grid{display:grid}.hidden{display:none}.h-1\.5{height:.375rem}.h-2\.5{height:.625rem}.h-4{height:1rem}.h-full{height:100%}.min-h-\[16px\]{min-height:16px}.min-h-\[58px\]{min-height:58px}.min-h-screen{min-height:100vh}.w-1\.5{width:.375rem}.w-2\.5{width:.625rem}.w-4{width:1rem}.w-fit{width:-moz-fit-content;width:fit-content}.w-full{width:100%}.min-w-0{min-width:0}.min-w-\[120px\]{min-width:120px}.min-w-\[140px\]{min-width:140px}.max-w-2xl{max-width:42rem}.max-w-md{max-width:28rem}.flex-1{flex:1 1 0%}.shrink-0{flex-shrink:0}.transform{transform:translate(var(--tw-translate-x),var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.cursor-grab{cursor:grab}.cursor-pointer{cursor:pointer}.touch-none{touch-action:none}.select-none{-webkit-user-select:none;-moz-user-select:none;user-select:none}.grid-cols-1{grid-template-columns:repeat(1,minmax(0,1fr))}.grid-cols-7{grid-template-columns:repeat(7,minmax(0,1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-start{align-items:flex-start}.items-center{align-items:center}.justify-end{justify-content:flex-end}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-0\.5{gap:.125rem}.gap-1{gap:.25rem}.gap-1\.5{gap:.375rem}.gap-2{gap:.5rem}.gap-2\.5{gap:.625rem}.gap-3{gap:.75rem}.gap-4{gap:1rem}.space-y-1>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.25rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.25rem*var(--tw-space-y-reverse))}.space-y-2\.5>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.625rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.625rem*var(--tw-space-y-reverse))}.space-y-4>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1rem*var(--tw-space-y-reverse))}.divide-y-2>:not([hidden])~:not([hidden]){--tw-divide-y-reverse:0;border-top-width:calc(2px*(1 - var(--tw-divide-y-reverse)));border-bottom-width:calc(2px*var(--tw-divide-y-reverse))}.divide-\[\#111111\]>:not([hidden])~:not([hidden]){--tw-divide-opacity:1;border-color:rgb(17 17 17/var(--tw-divide-opacity,1))}.self-start{align-self:flex-start}.overflow-hidden,.truncate{overflow:hidden}.truncate{text-overflow:ellipsis}.truncate,.whitespace-nowrap{white-space:nowrap}.break-words{overflow-wrap:break-word}.rounded{border-radius:.25rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:.5rem}.rounded-md{border-radius:.375rem}.rounded-sm{border-radius:.125rem}.rounded-xl{border-radius:.75rem}.border{border-width:1px}.border-2{border-width:2px}.border-b{border-bottom-width:1px}.border-b-2{border-bottom-width:2px}.border-r{border-right-width:1px}.border-t-2{border-top-width:2px}.border-\[\#111111\]{--tw-border-opacity:1;border-color:rgb(17 17 17/var(--tw-border-opacity,1))}.border-\[\#111111\]\/20{border-color:hsla(0,0%,7%,.2)}.border-\[\#111111\]\/40{border-color:hsla(0,0%,7%,.4)}.bg-\[\#0047FF\]{--tw-bg-opacity:1;background-color:rgb(0 71 255/var(--tw-bg-opacity,1))}.bg-\[\#111111\]{--tw-bg-opacity:1;background-color:rgb(17 17 17/var(--tw-bg-opacity,1))}.bg-\[\#E6E3DA\]{--tw-bg-opacity:1;background-color:rgb(230 227 218/var(--tw-bg-opacity,1))}.bg-\[\#EAE6DC\]{--tw-bg-opacity:1;background-color:rgb(234 230 220/var(--tw-bg-opacity,1))}.bg-\[\#F0EDE4\]{--tw-bg-opacity:1;background-color:rgb(240 237 228/var(--tw-bg-opacity,1))}.bg-\[\#F59E0B\]{--tw-bg-opacity:1;background-color:rgb(245 158 11/var(--tw-bg-opacity,1))}.bg-\[\#F5F3EC\]{--tw-bg-opacity:1;background-color:rgb(245 243 236/var(--tw-bg-opacity,1))}.bg-\[\#FAF9F5\]{--tw-bg-opacity:1;background-color:rgb(250 249 245/var(--tw-bg-opacity,1))}.bg-\[\#FF3B1D\]{--tw-bg-opacity:1;background-color:rgb(255 59 29/var(--tw-bg-opacity,1))}.bg-black\/50{background-color:rgba(0,0,0,.5)}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255/var(--tw-bg-opacity,1))}.bg-white\/10{background-color:hsla(0,0%,100%,.1)}.p-0\.5{padding:.125rem}.p-1{padding:.25rem}.p-10{padding:2.5rem}.p-2\.5{padding:.625rem}.p-3{padding:.75rem}.p-3\.5{padding:.875rem}.p-4{padding:1rem}.p-5{padding:1.25rem}.p-6{padding:1.5rem}.px-1{padding-left:.25rem;padding-right:.25rem}.px-1\.5{padding-left:.375rem;padding-right:.375rem}.px-2{padding-left:.5rem;padding-right:.5rem}.px-2\.5{padding-left:.625rem;padding-right:.625rem}.px-3{padding-left:.75rem;padding-right:.75rem}.px-3\.5{padding-left:.875rem;padding-right:.875rem}.px-4{padding-left:1rem;padding-right:1rem}.px-5{padding-left:1.25rem;padding-right:1.25rem}.py-0\.5{padding-top:.125rem;padding-bottom:.125rem}.py-1{padding-top:.25rem;padding-bottom:.25rem}.py-1\.5{padding-top:.375rem;padding-bottom:.375rem}.py-2{padding-top:.5rem;padding-bottom:.5rem}.py-2\.5{padding-top:.625rem;padding-bottom:.625rem}.py-3{padding-top:.75rem;padding-bottom:.75rem}.py-3\.5{padding-top:.875rem;padding-bottom:.875rem}.pb-3{padding-bottom:.75rem}.pt-0\.5{padding-top:.125rem}.pt-1{padding-top:.25rem}.pt-2{padding-top:.5rem}.text-left{text-align:left}.text-center{text-align:center}.text-2xl{font-size:1.5rem;line-height:2rem}.text-\[10px\]{font-size:10px}.text-\[11px\]{font-size:11px}.text-\[12px\]{font-size:12px}.text-base{font-size:1rem;line-height:1.5rem}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:.875rem;line-height:1.25rem}.text-xs{font-size:.75rem;line-height:1rem}.font-bold{font-weight:700}.font-extrabold{font-weight:800}.font-medium{font-weight:500}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.leading-4{line-height:1rem}.leading-none{line-height:1}.tracking-tight{letter-spacing:-.025em}.tracking-wider{letter-spacing:.05em}.tracking-widest{letter-spacing:.1em}.text-\[\#0047FF\]{--tw-text-opacity:1;color:rgb(0 71 255/var(--tw-text-opacity,1))}.text-\[\#111111\]{--tw-text-opacity:1;color:rgb(17 17 17/var(--tw-text-opacity,1))}.text-\[\#15803D\]{--tw-text-opacity:1;color:rgb(21 128 61/var(--tw-text-opacity,1))}.text-\[\#333333\]{--tw-text-opacity:1;color:rgb(51 51 51/var(--tw-text-opacity,1))}.text-\[\#444444\]{--tw-text-opacity:1;color:rgb(68 68 68/var(--tw-text-opacity,1))}.text-\[\#555555\]{--tw-text-opacity:1;color:rgb(85 85 85/var(--tw-text-opacity,1))}.text-\[\#666666\]{--tw-text-opacity:1;color:rgb(102 102 102/var(--tw-text-opacity,1))}.text-\[\#777777\]{--tw-text-opacity:1;color:rgb(119 119 119/var(--tw-text-opacity,1))}.text-\[\#D6D3C9\]{--tw-text-opacity:1;color:rgb(214 211 201/var(--tw-text-opacity,1))}.text-\[\#D97706\]{--tw-text-opacity:1;color:rgb(217 119 6/var(--tw-text-opacity,1))}.text-\[\#FAF9F5\]{--tw-text-opacity:1;color:rgb(250 249 245/var(--tw-text-opacity,1))}.text-\[\#FF3B1D\]{--tw-text-opacity:1;color:rgb(255 59 29/var(--tw-text-opacity,1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255/var(--tw-text-opacity,1))}.text-white\/70{color:hsla(0,0%,100%,.7)}.text-white\/80{color:hsla(0,0%,100%,.8)}.underline{text-decoration-line:underline}.line-through{text-decoration-line:line-through}.decoration-\[\#FF3B1D\]{text-decoration-color:#ff3b1d}.decoration-1{text-decoration-thickness:1px}.decoration-2{text-decoration-thickness:2px}.underline-offset-2{text-underline-offset:2px}.accent-\[\#0047FF\]{accent-color:#0047ff}.opacity-40{opacity:.4}.opacity-50{opacity:.5}.filter{filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.backdrop-blur-\[1px\]{--tw-backdrop-blur:blur(1px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.transition{transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,-webkit-backdrop-filter;transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter;transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter,-webkit-backdrop-filter;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:.15s}.transition-all{transition-property:all;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:.15s}.transition-colors{transition-property:color,background-color,border-color,text-decoration-color,fill,stroke;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:.15s}.duration-300{transition-duration:.3s}.ease-out{transition-timing-function:cubic-bezier(0,0,.2,1)}.selection\:bg-\[\#FF3B1D\] ::-moz-selection{--tw-bg-opacity:1;background-color:rgb(255 59 29/var(--tw-bg-opacity,1))}.selection\:bg-\[\#FF3B1D\] ::selection{--tw-bg-opacity:1;background-color:rgb(255 59 29/var(--tw-bg-opacity,1))}.selection\:text-white ::-moz-selection{--tw-text-opacity:1;color:rgb(255 255 255/var(--tw-text-opacity,1))}.selection\:text-white ::selection{--tw-text-opacity:1;color:rgb(255 255 255/var(--tw-text-opacity,1))}.selection\:bg-\[\#FF3B1D\]::-moz-selection{--tw-bg-opacity:1;background-color:rgb(255 59 29/var(--tw-bg-opacity,1))}.selection\:bg-\[\#FF3B1D\]::selection{--tw-bg-opacity:1;background-color:rgb(255 59 29/var(--tw-bg-opacity,1))}.selection\:text-white::-moz-selection{--tw-text-opacity:1;color:rgb(255 255 255/var(--tw-text-opacity,1))}.selection\:text-white::selection{--tw-text-opacity:1;color:rgb(255 255 255/var(--tw-text-opacity,1))}.placeholder\:text-\[\#777777\]::-moz-placeholder{--tw-text-opacity:1;color:rgb(119 119 119/var(--tw-text-opacity,1))}.placeholder\:text-\[\#777777\]::placeholder{--tw-text-opacity:1;color:rgb(119 119 119/var(--tw-text-opacity,1))}.hover\:bg-\[\#0035C2\]:hover{--tw-bg-opacity:1;background-color:rgb(0 53 194/var(--tw-bg-opacity,1))}.hover\:bg-\[\#0037C7\]:hover{--tw-bg-opacity:1;background-color:rgb(0 55 199/var(--tw-bg-opacity,1))}.hover\:bg-\[\#0047FF\]:hover{--tw-bg-opacity:1;background-color:rgb(0 71 255/var(--tw-bg-opacity,1))}.hover\:bg-\[\#E22E12\]:hover{--tw-bg-opacity:1;background-color:rgb(226 46 18/var(--tw-bg-opacity,1))}.hover\:bg-\[\#E6E3DA\]:hover{--tw-bg-opacity:1;background-color:rgb(230 227 218/var(--tw-bg-opacity,1))}.hover\:bg-\[\#F59E0B\]:hover{--tw-bg-opacity:1;background-color:rgb(245 158 11/var(--tw-bg-opacity,1))}.hover\:bg-\[\#F5F2EA\]:hover{--tw-bg-opacity:1;background-color:rgb(245 242 234/var(--tw-bg-opacity,1))}.hover\:bg-\[\#FF3B1D\]:hover{--tw-bg-opacity:1;background-color:rgb(255 59 29/var(--tw-bg-opacity,1))}.hover\:text-\[\#111111\]:hover{--tw-text-opacity:1;color:rgb(17 17 17/var(--tw-text-opacity,1))}.hover\:text-\[\#FF3B1D\]:hover{--tw-text-opacity:1;color:rgb(255 59 29/var(--tw-text-opacity,1))}.hover\:text-white:hover{--tw-text-opacity:1;color:rgb(255 255 255/var(--tw-text-opacity,1))}.focus\:outline-none:focus{outline:2px solid transparent;outline-offset:2px}.focus\:ring-2:focus{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow:var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow,0 0 #0000)}.focus\:ring-\[\#0047FF\]:focus{--tw-ring-opacity:1;--tw-ring-color:rgb(0 71 255/var(--tw-ring-opacity,1))}.focus\:ring-\[\#FF3B1D\]:focus{--tw-ring-opacity:1;--tw-ring-color:rgb(255 59 29/var(--tw-ring-opacity,1))}.active\:cursor-grabbing:active{cursor:grabbing}@media (min-width:640px){.sm\:mt-0{margin-top:0}.sm\:flex{display:flex}.sm\:hidden{display:none}.sm\:min-h-\[96px\]{min-height:96px}.sm\:grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.sm\:flex-row{flex-direction:row}.sm\:items-end{align-items:flex-end}.sm\:items-center{align-items:center}.sm\:gap-2\.5{gap:.625rem}.sm\:gap-3{gap:.75rem}.sm\:self-auto{align-self:auto}.sm\:p-1\.5{padding:.375rem}.sm\:p-6{padding:1.5rem}.sm\:p-7{padding:1.75rem}.sm\:px-6{padding-left:1.5rem;padding-right:1.5rem}.sm\:pt-0{padding-top:0}.sm\:text-3xl{font-size:1.875rem;line-height:2.25rem}.sm\:text-\[11px\]{font-size:11px}.sm\:text-sm{font-size:.875rem;line-height:1.25rem}}@media (min-width:768px){.md\:p-10{padding:2.5rem}}.\[\&\:nth-child\(7n\)\]\:border-r-0:nth-child(7n){border-right-width:0}
+*,:after,:before{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgba(59,130,246,.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgba(59,130,246,.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/*! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com*/*,:after,:before{box-sizing:border-box;border:0 solid #e5e7eb}:after,:before{--tw-content:""}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;-o-tab-size:4;tab-size:4;font-family:ui-sans-serif,system-ui,sans-serif,Apple Color Emoji,Segoe UI Emoji,Segoe UI Symbol,Noto Color Emoji;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,Liberation Mono,Courier New,monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0}fieldset,legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::-moz-placeholder,textarea::-moz-placeholder{opacity:1;color:#9ca3af}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.container{width:100%}@media (min-width:640px){.container{max-width:640px}}@media (min-width:768px){.container{max-width:768px}}@media (min-width:1024px){.container{max-width:1024px}}@media (min-width:1280px){.container{max-width:1280px}}@media (min-width:1536px){.container{max-width:1536px}}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.inset-0{inset:0}.bottom-0\.5{bottom:.125rem}.left-1\/2{left:50%}.z-50{z-index:50}.mb-1{margin-bottom:.25rem}.mb-1\.5{margin-bottom:.375rem}.mb-2{margin-bottom:.5rem}.mb-2\.5{margin-bottom:.625rem}.mb-3{margin-bottom:.75rem}.mb-5{margin-bottom:1.25rem}.ml-1{margin-left:.25rem}.mt-0\.5{margin-top:.125rem}.mt-1{margin-top:.25rem}.mt-1\.5{margin-top:.375rem}.mt-2\.5{margin-top:.625rem}.mt-3{margin-top:.75rem}.mt-auto{margin-top:auto}.block{display:block}.inline-block{display:inline-block}.flex{display:flex}.grid{display:grid}.hidden{display:none}.h-1{height:.25rem}.h-1\.5{height:.375rem}.h-2{height:.5rem}.h-2\.5{height:.625rem}.h-3{height:.75rem}.h-4{height:1rem}.h-5{height:1.25rem}.h-7{height:1.75rem}.h-full{height:100%}.min-h-\[14px\]{min-height:14px}.min-h-\[16px\]{min-height:16px}.min-h-\[58px\]{min-height:58px}.min-h-screen{min-height:100vh}.w-1{width:.25rem}.w-1\.5{width:.375rem}.w-2{width:.5rem}.w-2\.5{width:.625rem}.w-3{width:.75rem}.w-4{width:1rem}.w-5{width:1.25rem}.w-fit{width:-moz-fit-content;width:fit-content}.w-full{width:100%}.min-w-0{min-width:0}.min-w-\[120px\]{min-width:120px}.min-w-\[140px\]{min-width:140px}.max-w-2xl{max-width:42rem}.max-w-md{max-width:28rem}.flex-1{flex:1 1 0%}.shrink-0{flex-shrink:0}.-translate-x-1\/2{--tw-translate-x:-50%}.-translate-x-1\/2,.transform{transform:translate(var(--tw-translate-x),var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.cursor-grab{cursor:grab}.cursor-pointer{cursor:pointer}.touch-none{touch-action:none}.select-none{-webkit-user-select:none;-moz-user-select:none;user-select:none}.grid-cols-1{grid-template-columns:repeat(1,minmax(0,1fr))}.grid-cols-7{grid-template-columns:repeat(7,minmax(0,1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-start{align-items:flex-start}.items-end{align-items:flex-end}.items-center{align-items:center}.items-baseline{align-items:baseline}.justify-end{justify-content:flex-end}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-0\.5{gap:.125rem}.gap-1{gap:.25rem}.gap-1\.5{gap:.375rem}.gap-2{gap:.5rem}.gap-2\.5{gap:.625rem}.gap-3{gap:.75rem}.gap-4{gap:1rem}.gap-px{gap:1px}.gap-x-3{-moz-column-gap:.75rem;column-gap:.75rem}.gap-x-4{-moz-column-gap:1rem;column-gap:1rem}.gap-y-1{row-gap:.25rem}.gap-y-2{row-gap:.5rem}.space-y-1>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.25rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.25rem*var(--tw-space-y-reverse))}.space-y-2\.5>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.625rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.625rem*var(--tw-space-y-reverse))}.space-y-4>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1rem*var(--tw-space-y-reverse))}.divide-y-2>:not([hidden])~:not([hidden]){--tw-divide-y-reverse:0;border-top-width:calc(2px*(1 - var(--tw-divide-y-reverse)));border-bottom-width:calc(2px*var(--tw-divide-y-reverse))}.divide-\[\#111111\]>:not([hidden])~:not([hidden]){--tw-divide-opacity:1;border-color:rgb(17 17 17/var(--tw-divide-opacity,1))}.self-start{align-self:flex-start}.overflow-hidden,.truncate{overflow:hidden}.truncate{text-overflow:ellipsis}.truncate,.whitespace-nowrap{white-space:nowrap}.break-words{overflow-wrap:break-word}.rounded{border-radius:.25rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:.5rem}.rounded-md{border-radius:.375rem}.rounded-sm{border-radius:.125rem}.rounded-xl{border-radius:.75rem}.rounded-l-md{border-top-left-radius:.375rem;border-bottom-left-radius:.375rem}.rounded-r-md{border-top-right-radius:.375rem;border-bottom-right-radius:.375rem}.border{border-width:1px}.border-2{border-width:2px}.border-b{border-bottom-width:1px}.border-b-2{border-bottom-width:2px}.border-l-0{border-left-width:0}.border-r{border-right-width:1px}.border-t-2{border-top-width:2px}.border-\[\#111111\]{--tw-border-opacity:1;border-color:rgb(17 17 17/var(--tw-border-opacity,1))}.border-\[\#111111\]\/10{border-color:hsla(0,0%,7%,.1)}.border-\[\#111111\]\/20{border-color:hsla(0,0%,7%,.2)}.border-\[\#111111\]\/40{border-color:hsla(0,0%,7%,.4)}.border-b-\[\#F59E0B\]{--tw-border-opacity:1;border-bottom-color:rgb(245 158 11/var(--tw-border-opacity,1))}.bg-\[\#0047FF\]{--tw-bg-opacity:1;background-color:rgb(0 71 255/var(--tw-bg-opacity,1))}.bg-\[\#111111\]{--tw-bg-opacity:1;background-color:rgb(17 17 17/var(--tw-bg-opacity,1))}.bg-\[\#16A34A\]{--tw-bg-opacity:1;background-color:rgb(22 163 74/var(--tw-bg-opacity,1))}.bg-\[\#E3F5E9\]{--tw-bg-opacity:1;background-color:rgb(227 245 233/var(--tw-bg-opacity,1))}.bg-\[\#E6E3DA\]{--tw-bg-opacity:1;background-color:rgb(230 227 218/var(--tw-bg-opacity,1))}.bg-\[\#EAE6DC\]{--tw-bg-opacity:1;background-color:rgb(234 230 220/var(--tw-bg-opacity,1))}.bg-\[\#F0EDE4\]{--tw-bg-opacity:1;background-color:rgb(240 237 228/var(--tw-bg-opacity,1))}.bg-\[\#F59E0B\]{--tw-bg-opacity:1;background-color:rgb(245 158 11/var(--tw-bg-opacity,1))}.bg-\[\#F5F3EC\]{--tw-bg-opacity:1;background-color:rgb(245 243 236/var(--tw-bg-opacity,1))}.bg-\[\#FAF9F5\]{--tw-bg-opacity:1;background-color:rgb(250 249 245/var(--tw-bg-opacity,1))}.bg-\[\#FF3B1D\]{--tw-bg-opacity:1;background-color:rgb(255 59 29/var(--tw-bg-opacity,1))}.bg-\[\#FFE9E5\]{--tw-bg-opacity:1;background-color:rgb(255 233 229/var(--tw-bg-opacity,1))}.bg-black\/50{background-color:rgba(0,0,0,.5)}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255/var(--tw-bg-opacity,1))}.bg-white\/10{background-color:hsla(0,0%,100%,.1)}.p-0\.5{padding:.125rem}.p-1{padding:.25rem}.p-10{padding:2.5rem}.p-2{padding:.5rem}.p-2\.5{padding:.625rem}.p-3{padding:.75rem}.p-3\.5{padding:.875rem}.p-4{padding:1rem}.p-5{padding:1.25rem}.p-6{padding:1.5rem}.px-1{padding-left:.25rem;padding-right:.25rem}.px-1\.5{padding-left:.375rem;padding-right:.375rem}.px-2{padding-left:.5rem;padding-right:.5rem}.px-2\.5{padding-left:.625rem;padding-right:.625rem}.px-3{padding-left:.75rem;padding-right:.75rem}.px-3\.5{padding-left:.875rem;padding-right:.875rem}.px-4{padding-left:1rem;padding-right:1rem}.px-5{padding-left:1.25rem;padding-right:1.25rem}.py-0\.5{padding-top:.125rem;padding-bottom:.125rem}.py-1{padding-top:.25rem;padding-bottom:.25rem}.py-1\.5{padding-top:.375rem;padding-bottom:.375rem}.py-2{padding-top:.5rem;padding-bottom:.5rem}.py-2\.5{padding-top:.625rem;padding-bottom:.625rem}.py-3{padding-top:.75rem;padding-bottom:.75rem}.py-3\.5{padding-top:.875rem;padding-bottom:.875rem}.py-4{padding-top:1rem;padding-bottom:1rem}.pb-3{padding-bottom:.75rem}.pt-0\.5{padding-top:.125rem}.pt-1{padding-top:.25rem}.pt-2{padding-top:.5rem}.text-left{text-align:left}.text-center{text-align:center}.text-right{text-align:right}.text-2xl{font-size:1.5rem;line-height:2rem}.text-4xl{font-size:2.25rem;line-height:2.5rem}.text-\[10px\]{font-size:10px}.text-\[11px\]{font-size:11px}.text-\[12px\]{font-size:12px}.text-\[9px\]{font-size:9px}.text-base{font-size:1rem;line-height:1.5rem}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:.875rem;line-height:1.25rem}.text-xs{font-size:.75rem;line-height:1rem}.font-bold{font-weight:700}.font-extrabold{font-weight:800}.font-medium{font-weight:500}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.leading-4{line-height:1rem}.leading-none{line-height:1}.leading-snug{line-height:1.375}.tracking-tight{letter-spacing:-.025em}.tracking-wider{letter-spacing:.05em}.tracking-widest{letter-spacing:.1em}.text-\[\#0047FF\]{--tw-text-opacity:1;color:rgb(0 71 255/var(--tw-text-opacity,1))}.text-\[\#111111\]{--tw-text-opacity:1;color:rgb(17 17 17/var(--tw-text-opacity,1))}.text-\[\#15803D\]{--tw-text-opacity:1;color:rgb(21 128 61/var(--tw-text-opacity,1))}.text-\[\#333333\]{--tw-text-opacity:1;color:rgb(51 51 51/var(--tw-text-opacity,1))}.text-\[\#444444\]{--tw-text-opacity:1;color:rgb(68 68 68/var(--tw-text-opacity,1))}.text-\[\#555555\]{--tw-text-opacity:1;color:rgb(85 85 85/var(--tw-text-opacity,1))}.text-\[\#666666\]{--tw-text-opacity:1;color:rgb(102 102 102/var(--tw-text-opacity,1))}.text-\[\#777777\]{--tw-text-opacity:1;color:rgb(119 119 119/var(--tw-text-opacity,1))}.text-\[\#92400E\]{--tw-text-opacity:1;color:rgb(146 64 14/var(--tw-text-opacity,1))}.text-\[\#999999\]{--tw-text-opacity:1;color:rgb(153 153 153/var(--tw-text-opacity,1))}.text-\[\#D6D3C9\]{--tw-text-opacity:1;color:rgb(214 211 201/var(--tw-text-opacity,1))}.text-\[\#D97706\]{--tw-text-opacity:1;color:rgb(217 119 6/var(--tw-text-opacity,1))}.text-\[\#FAF9F5\]{--tw-text-opacity:1;color:rgb(250 249 245/var(--tw-text-opacity,1))}.text-\[\#FF3B1D\]{--tw-text-opacity:1;color:rgb(255 59 29/var(--tw-text-opacity,1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255/var(--tw-text-opacity,1))}.text-white\/70{color:hsla(0,0%,100%,.7)}.text-white\/80{color:hsla(0,0%,100%,.8)}.underline{text-decoration-line:underline}.line-through{text-decoration-line:line-through}.decoration-\[\#FF3B1D\]{text-decoration-color:#ff3b1d}.decoration-1{text-decoration-thickness:1px}.decoration-2{text-decoration-thickness:2px}.underline-offset-2{text-underline-offset:2px}.accent-\[\#0047FF\]{accent-color:#0047ff}.accent-\[\#16A34A\]{accent-color:#16a34a}.accent-\[\#FF3B1D\]{accent-color:#ff3b1d}.opacity-25{opacity:.25}.opacity-40{opacity:.4}.opacity-50{opacity:.5}.opacity-60{opacity:.6}.outline{outline-style:solid}.filter{filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.backdrop-blur-\[1px\]{--tw-backdrop-blur:blur(1px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.transition{transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,-webkit-backdrop-filter;transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter;transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter,-webkit-backdrop-filter;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:.15s}.transition-all{transition-property:all;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:.15s}.transition-colors{transition-property:color,background-color,border-color,text-decoration-color,fill,stroke;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:.15s}.duration-300{transition-duration:.3s}.ease-out{transition-timing-function:cubic-bezier(0,0,.2,1)}.selection\:bg-\[\#FF3B1D\] ::-moz-selection{--tw-bg-opacity:1;background-color:rgb(255 59 29/var(--tw-bg-opacity,1))}.selection\:bg-\[\#FF3B1D\] ::selection{--tw-bg-opacity:1;background-color:rgb(255 59 29/var(--tw-bg-opacity,1))}.selection\:text-white ::-moz-selection{--tw-text-opacity:1;color:rgb(255 255 255/var(--tw-text-opacity,1))}.selection\:text-white ::selection{--tw-text-opacity:1;color:rgb(255 255 255/var(--tw-text-opacity,1))}.selection\:bg-\[\#FF3B1D\]::-moz-selection{--tw-bg-opacity:1;background-color:rgb(255 59 29/var(--tw-bg-opacity,1))}.selection\:bg-\[\#FF3B1D\]::selection{--tw-bg-opacity:1;background-color:rgb(255 59 29/var(--tw-bg-opacity,1))}.selection\:text-white::-moz-selection{--tw-text-opacity:1;color:rgb(255 255 255/var(--tw-text-opacity,1))}.selection\:text-white::selection{--tw-text-opacity:1;color:rgb(255 255 255/var(--tw-text-opacity,1))}.placeholder\:text-\[\#777777\]::-moz-placeholder{--tw-text-opacity:1;color:rgb(119 119 119/var(--tw-text-opacity,1))}.placeholder\:text-\[\#777777\]::placeholder{--tw-text-opacity:1;color:rgb(119 119 119/var(--tw-text-opacity,1))}.last\:mb-0:last-child{margin-bottom:0}.hover\:bg-\[\#0035C2\]:hover{--tw-bg-opacity:1;background-color:rgb(0 53 194/var(--tw-bg-opacity,1))}.hover\:bg-\[\#0037C7\]:hover{--tw-bg-opacity:1;background-color:rgb(0 55 199/var(--tw-bg-opacity,1))}.hover\:bg-\[\#0047FF\]:hover{--tw-bg-opacity:1;background-color:rgb(0 71 255/var(--tw-bg-opacity,1))}.hover\:bg-\[\#12803B\]:hover{--tw-bg-opacity:1;background-color:rgb(18 128 59/var(--tw-bg-opacity,1))}.hover\:bg-\[\#E22E12\]:hover{--tw-bg-opacity:1;background-color:rgb(226 46 18/var(--tw-bg-opacity,1))}.hover\:bg-\[\#E6E3DA\]:hover{--tw-bg-opacity:1;background-color:rgb(230 227 218/var(--tw-bg-opacity,1))}.hover\:bg-\[\#F59E0B\]:hover{--tw-bg-opacity:1;background-color:rgb(245 158 11/var(--tw-bg-opacity,1))}.hover\:bg-\[\#F5F2EA\]:hover{--tw-bg-opacity:1;background-color:rgb(245 242 234/var(--tw-bg-opacity,1))}.hover\:bg-\[\#FF3B1D\]:hover{--tw-bg-opacity:1;background-color:rgb(255 59 29/var(--tw-bg-opacity,1))}.hover\:text-\[\#111111\]:hover{--tw-text-opacity:1;color:rgb(17 17 17/var(--tw-text-opacity,1))}.hover\:text-\[\#FF3B1D\]:hover{--tw-text-opacity:1;color:rgb(255 59 29/var(--tw-text-opacity,1))}.hover\:text-white:hover{--tw-text-opacity:1;color:rgb(255 255 255/var(--tw-text-opacity,1))}.hover\:brightness-95:hover{--tw-brightness:brightness(.95);filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.focus\:outline-none:focus{outline:2px solid transparent;outline-offset:2px}.focus\:ring-2:focus{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow:var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow,0 0 #0000)}.focus\:ring-\[\#0047FF\]:focus{--tw-ring-opacity:1;--tw-ring-color:rgb(0 71 255/var(--tw-ring-opacity,1))}.focus\:ring-\[\#FF3B1D\]:focus{--tw-ring-opacity:1;--tw-ring-color:rgb(255 59 29/var(--tw-ring-opacity,1))}.active\:cursor-grabbing:active{cursor:grabbing}@media (min-width:640px){.sm\:ml-auto{margin-left:auto}.sm\:mt-0{margin-top:0}.sm\:block{display:block}.sm\:inline{display:inline}.sm\:flex{display:flex}.sm\:hidden{display:none}.sm\:h-8{height:2rem}.sm\:min-h-\[96px\]{min-height:96px}.sm\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.sm\:grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.sm\:flex-row{flex-direction:row}.sm\:flex-wrap{flex-wrap:wrap}.sm\:items-end{align-items:flex-end}.sm\:items-center{align-items:center}.sm\:gap-2\.5{gap:.625rem}.sm\:gap-3{gap:.75rem}.sm\:self-auto{align-self:auto}.sm\:p-1\.5{padding:.375rem}.sm\:p-5{padding:1.25rem}.sm\:p-6{padding:1.5rem}.sm\:p-7{padding:1.75rem}.sm\:px-3\.5{padding-left:.875rem;padding-right:.875rem}.sm\:px-5{padding-left:1.25rem;padding-right:1.25rem}.sm\:px-6{padding-left:1.5rem;padding-right:1.5rem}.sm\:pt-0{padding-top:0}.sm\:text-3xl{font-size:1.875rem;line-height:2.25rem}.sm\:text-\[11px\]{font-size:11px}.sm\:text-sm{font-size:.875rem;line-height:1.25rem}}@media (min-width:768px){.md\:grid-cols-7{grid-template-columns:repeat(7,minmax(0,1fr))}.md\:border-b-0{border-bottom-width:0}.md\:border-r{border-right-width:1px}.md\:p-10{padding:2.5rem}}@media (min-width:1024px){.lg\:grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.lg\:flex-col{flex-direction:column}.lg\:items-start{align-items:flex-start}}@media (min-width:1280px){.xl\:grid-cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}}.\[\&\:nth-child\(7n\)\]\:border-r-0:nth-child(7n){border-right-width:0}
   </style>
 </head>
 <body class="min-h-screen flex items-center justify-center p-3 sm:p-6 md:p-10 selection:bg-[#FF3B1D] selection:text-white">
@@ -257,12 +292,15 @@
     </section>
 
     <!-- View Tabs: Tasks / Calendar -->
-    <nav aria-label="Views" class="px-4 sm:px-6 py-2.5 bg-[#F0EDE4] border-b-2 border-[#111111] flex items-center gap-2">
-      <button data-view="tasks" type="button" class="view-tab font-mono-code text-[11px] font-bold uppercase px-3.5 py-2 rounded-md border-2 border-[#111111] bg-[#111111] text-white transition-colors cursor-pointer">
+    <nav aria-label="Views" class="px-4 sm:px-6 py-2.5 bg-[#F0EDE4] border-b-2 border-[#111111] flex flex-wrap items-center gap-2">
+      <button data-view="tasks" type="button" class="view-tab font-mono-code text-[11px] font-bold uppercase px-3 sm:px-3.5 py-2 rounded-md border-2 border-[#111111] bg-[#111111] text-white transition-colors cursor-pointer">
         [01] TASKS
       </button>
-      <button data-view="calendar" type="button" class="view-tab font-mono-code text-[11px] font-bold uppercase px-3.5 py-2 rounded-md border-2 border-[#111111] bg-white text-[#111111] hover:bg-[#E6E3DA] transition-colors cursor-pointer">
+      <button data-view="calendar" type="button" class="view-tab font-mono-code text-[11px] font-bold uppercase px-3 sm:px-3.5 py-2 rounded-md border-2 border-[#111111] bg-white text-[#111111] hover:bg-[#E6E3DA] transition-colors cursor-pointer">
         [02] CALENDAR
+      </button>
+      <button data-view="habits" type="button" class="view-tab font-mono-code text-[11px] font-bold uppercase px-3 sm:px-3.5 py-2 rounded-md border-2 border-[#111111] bg-white text-[#111111] hover:bg-[#E6E3DA] transition-colors cursor-pointer">
+        [03] HABITS
       </button>
     </nav>
 
@@ -388,52 +426,77 @@
 
     </div><!-- /view-tasks -->
 
-    <!-- Calendar View -->
+    <!-- Calendar View (tasks) -->
     <div id="view-calendar" class="hidden bg-[#FAF9F5]">
-      <div class="p-4 sm:p-6 border-b-2 border-[#111111] flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <p class="font-mono-code text-[11px] uppercase tracking-widest text-[#555555] mb-1">[CALENDAR · LINKED TO TASKS]</p>
-          <h2 id="cal-month-label" class="text-2xl sm:text-3xl font-extrabold tracking-tight uppercase leading-none"></h2>
-        </div>
-        <div class="flex items-center gap-1.5">
-          <button id="cal-prev-btn" type="button" aria-label="Previous month" class="font-mono-code text-[12px] font-bold px-3 py-1.5 rounded-md border-2 border-[#111111] bg-white hover:bg-[#E6E3DA] cursor-pointer">‹</button>
-          <button id="cal-today-btn" type="button" class="font-mono-code text-[11px] font-bold uppercase px-3 py-2 rounded-md border-2 border-[#111111] bg-white hover:bg-[#E6E3DA] cursor-pointer">TODAY</button>
-          <button id="cal-next-btn" type="button" aria-label="Next month" class="font-mono-code text-[12px] font-bold px-3 py-1.5 rounded-md border-2 border-[#111111] bg-white hover:bg-[#E6E3DA] cursor-pointer">›</button>
-        </div>
-      </div>
-
-      <div id="cal-weekdays" class="grid grid-cols-7 bg-[#111111] text-[#FAF9F5] font-mono-code text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-center"></div>
-      <div id="cal-grid" class="grid grid-cols-7 border-b-2 border-[#111111]"></div>
-
-      <!-- Selected day panel -->
-      <div class="bg-[#F0EDE4]">
-        <div class="px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-2 border-b-2 border-[#111111]">
-          <div>
-            <p id="cal-day-counter" class="font-mono-code text-[10px] uppercase tracking-widest text-[#555555]"></p>
-            <h3 id="cal-day-title" class="text-lg font-extrabold uppercase tracking-tight"></h3>
-          </div>
-          <button id="cal-open-day-btn" type="button" class="font-mono-code text-[11px] font-bold uppercase px-3 py-1.5 rounded-md border-2 border-[#111111] bg-[#0047FF] text-white swiss-shadow-sm cursor-pointer">OPEN IN TASKS →</button>
+      <div class="cal-layout">
+        <div class="min-w-0">
+          <div id="cal-toolbar"></div>
+          <div id="cal-body"></div>
         </div>
 
-        <form id="cal-add-form" class="p-4 sm:p-6 border-b-2 border-[#111111] bg-[#FAF9F5]">
-          <div class="flex flex-col sm:flex-row gap-2.5">
-            <select id="cal-tier-select" aria-label="Priority Tier" class="font-mono-code text-xs font-bold uppercase bg-white border-2 border-[#111111] rounded-lg px-3 py-3 focus:outline-none focus:ring-2 focus:ring-[#0047FF] cursor-pointer">
-              <option value="TIER 01">[TIER 01: OBLIGATIONS]</option>
-              <option value="TIER 02" selected>[TIER 02: MY STUFF]</option>
-              <option value="TIER 03">[TIER 03: BUILDER]</option>
-            </select>
-            <input id="cal-task-input" type="text" placeholder="Plan something for this day..." required class="flex-1 bg-white border-2 border-[#111111] rounded-lg px-3.5 py-3 text-sm font-medium placeholder:text-[#777777] focus:outline-none focus:ring-2 focus:ring-[#FF3B1D]" />
-            <button type="submit" class="bg-[#FF3B1D] hover:bg-[#E22E12] text-white font-mono-code text-xs font-bold uppercase tracking-wider px-5 py-3 border-2 border-[#111111] swiss-shadow-sm swiss-shadow-active rounded-lg transition-all cursor-pointer whitespace-nowrap">+ ADD ITEM</button>
+        <aside class="cal-side bg-[#F0EDE4] border-t-2 border-[#111111]">
+          <div class="px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-2 border-b-2 border-[#111111]">
+            <div class="min-w-0">
+              <p id="cal-day-counter" class="font-mono-code text-[10px] uppercase tracking-widest text-[#555555]"></p>
+              <h3 id="cal-day-title" class="text-lg font-extrabold uppercase tracking-tight"></h3>
+              <p id="cal-day-islamic" class="font-mono-code text-[10px] font-bold text-[#92400E] mt-0.5"></p>
+            </div>
+            <button id="cal-open-day-btn" type="button" class="font-mono-code text-[11px] font-bold uppercase px-3 py-1.5 rounded-md border-2 border-[#111111] bg-[#0047FF] text-white swiss-shadow-sm cursor-pointer">OPEN IN TASKS →</button>
           </div>
-          <div class="flex flex-wrap items-center gap-2.5 mt-2.5">
-            <label for="cal-time-input" class="font-mono-code text-[10px] font-bold uppercase text-[#444444]">TIME (OPTIONAL)</label>
-            <input id="cal-time-input" type="time" class="font-mono-code text-xs bg-white border-2 border-[#111111] rounded-lg px-2.5 py-2 focus:outline-none focus:ring-2 focus:ring-[#0047FF]" />
-          </div>
-        </form>
 
-        <div id="cal-day-list" class="divide-y-2 divide-[#111111] bg-[#FAF9F5]"></div>
+          <form id="cal-add-form" class="p-4 sm:p-6 border-b-2 border-[#111111] bg-[#FAF9F5]">
+            <div class="flex flex-col sm:flex-row gap-2.5 lg:flex-col">
+              <select id="cal-tier-select" aria-label="Priority Tier" class="font-mono-code text-xs font-bold uppercase bg-white border-2 border-[#111111] rounded-lg px-3 py-3 focus:outline-none focus:ring-2 focus:ring-[#0047FF] cursor-pointer">
+                <option value="TIER 01">[TIER 01: OBLIGATIONS]</option>
+                <option value="TIER 02" selected>[TIER 02: MY STUFF]</option>
+                <option value="TIER 03">[TIER 03: BUILDER]</option>
+              </select>
+              <input id="cal-task-input" type="text" placeholder="Plan something for this day..." required class="flex-1 min-w-0 bg-white border-2 border-[#111111] rounded-lg px-3.5 py-3 text-sm font-medium placeholder:text-[#777777] focus:outline-none focus:ring-2 focus:ring-[#FF3B1D]" />
+              <button type="submit" class="bg-[#FF3B1D] hover:bg-[#E22E12] text-white font-mono-code text-xs font-bold uppercase tracking-wider px-5 py-3 border-2 border-[#111111] swiss-shadow-sm swiss-shadow-active rounded-lg transition-all cursor-pointer whitespace-nowrap">+ ADD ITEM</button>
+            </div>
+            <div class="flex flex-wrap items-center gap-2.5 mt-2.5">
+              <label for="cal-time-input" class="font-mono-code text-[10px] font-bold uppercase text-[#444444]">TIME (OPTIONAL)</label>
+              <input id="cal-time-input" type="time" class="font-mono-code text-xs bg-white border-2 border-[#111111] rounded-lg px-2.5 py-2 focus:outline-none focus:ring-2 focus:ring-[#0047FF]" />
+            </div>
+          </form>
+
+          <div id="cal-day-list" class="divide-y-2 divide-[#111111] bg-[#FAF9F5]"></div>
+        </aside>
       </div>
     </div><!-- /view-calendar -->
+
+    <!-- Habits View -->
+    <div id="view-habits" class="hidden bg-[#FAF9F5]">
+      <div class="cal-layout">
+        <div class="min-w-0">
+          <div id="hab-toolbar"></div>
+          <div id="hab-body"></div>
+        </div>
+
+        <aside class="cal-side bg-[#F0EDE4] border-t-2 border-[#111111]">
+          <div class="px-4 sm:px-6 py-3 border-b-2 border-[#111111]">
+            <p id="hab-day-counter" class="font-mono-code text-[10px] uppercase tracking-widest text-[#555555]"></p>
+            <h3 id="hab-day-title" class="text-lg font-extrabold uppercase tracking-tight"></h3>
+            <p id="hab-day-islamic" class="font-mono-code text-[10px] font-bold text-[#92400E] mt-0.5"></p>
+          </div>
+
+          <div id="hab-summary" class="p-4 sm:p-5 border-b-2 border-[#111111] bg-[#FAF9F5]"></div>
+          <div id="hab-day-list" class="bg-[#FAF9F5]"></div>
+
+          <form id="hab-add-form" class="p-4 sm:p-5 border-t-2 border-[#111111] bg-[#F0EDE4]">
+            <p class="font-mono-code text-[10px] font-bold uppercase tracking-widest text-[#555555] mb-2">[ADD A HABIT]</p>
+            <div class="flex flex-col sm:flex-row gap-2.5 lg:flex-col">
+              <select id="hab-kind-select" aria-label="Habit kind" class="font-mono-code text-xs font-bold uppercase bg-white border-2 border-[#111111] rounded-lg px-3 py-3 focus:outline-none focus:ring-2 focus:ring-[#0047FF] cursor-pointer">
+                <option value="good">[GOOD · BUILD]</option>
+                <option value="bad">[BAD · QUIT]</option>
+              </select>
+              <input id="hab-name-input" type="text" placeholder="e.g. Read 20 pages, No sugar..." required class="flex-1 min-w-0 bg-white border-2 border-[#111111] rounded-lg px-3.5 py-3 text-sm font-medium placeholder:text-[#777777] focus:outline-none focus:ring-2 focus:ring-[#FF3B1D]" />
+              <button type="submit" class="bg-[#16A34A] hover:bg-[#12803B] text-white font-mono-code text-xs font-bold uppercase tracking-wider px-5 py-3 border-2 border-[#111111] swiss-shadow-sm swiss-shadow-active rounded-lg transition-all cursor-pointer whitespace-nowrap">+ ADD HABIT</button>
+            </div>
+          </form>
+        </aside>
+      </div>
+    </div><!-- /view-habits -->
 
     <!-- Footer Status Bar -->
     <footer class="px-4 sm:px-6 py-3 bg-[#F0EDE4] border-t-2 border-[#111111] flex flex-wrap items-center justify-between gap-2 font-mono-code text-[11px] text-[#444444]">
@@ -441,6 +504,33 @@
       <span id="status-message" class="text-[#0047FF] font-bold">READY FOR EXECUTION</span>
     </footer>
   </main>
+
+  <!-- Edit Habit Modal -->
+  <div id="habit-modal" class="fixed inset-0 bg-black/50 backdrop-blur-[1px] hidden items-center justify-center p-4 z-50">
+    <div class="w-full max-w-md bg-[#FAF9F5] border-2 border-[#111111] swiss-shadow rounded-xl overflow-hidden">
+      <div class="bg-[#111111] text-white px-4 py-2.5 flex items-center justify-between font-mono-code text-xs uppercase">
+        <span>EDIT HABIT</span>
+        <button id="close-habit-modal-btn" type="button" class="text-white/80 hover:text-[#FF3B1D] font-bold px-1 cursor-pointer">ESC</button>
+      </div>
+      <form id="habit-edit-form" class="p-5 space-y-4">
+        <div>
+          <label for="habit-edit-kind" class="block font-mono-code text-[11px] font-bold uppercase mb-1.5">Kind</label>
+          <select id="habit-edit-kind" class="w-full font-mono-code text-xs font-bold uppercase bg-white border-2 border-[#111111] rounded-lg px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-[#0047FF]">
+            <option value="good">[GOOD · BUILD]</option>
+            <option value="bad">[BAD · QUIT]</option>
+          </select>
+        </div>
+        <div>
+          <label for="habit-edit-name" class="block font-mono-code text-[11px] font-bold uppercase mb-1.5">Habit name</label>
+          <input id="habit-edit-name" type="text" required class="w-full bg-white border-2 border-[#111111] rounded-lg px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-[#FF3B1D]" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" id="cancel-habit-edit-btn" class="font-mono-code text-xs font-bold uppercase px-4 py-2.5 border-2 border-[#111111] bg-white hover:bg-[#E6E3DA] rounded-lg cursor-pointer">Cancel</button>
+          <button type="submit" class="font-mono-code text-xs font-bold uppercase px-4 py-2.5 border-2 border-[#111111] bg-[#0047FF] text-white hover:bg-[#0037C7] swiss-shadow-sm rounded-lg cursor-pointer">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
 
   <!-- Edit Task Modal -->
   <div id="edit-modal" class="fixed inset-0 bg-black/50 backdrop-blur-[1px] hidden items-center justify-center p-4 z-50">
@@ -577,8 +667,9 @@
 
     let tasks = [];
     let selectedDate = todayKey();
-    let calYear = parseKey(selectedDate).getFullYear();
-    let calMonth = parseKey(selectedDate).getMonth();
+    let habDate = todayKey();
+    let habits = [];       // [{id, name, kind:'good'|'bad', start:'YYYY-MM-DD', updatedAt}]
+    let habitLogs = {};    // { "<habitId>::<YYYY-MM-DD>": { d: 1|0, t: updatedAt } }
     let currentView = 'tasks';
     let deletedIds = {}; // Tombstone map: taskId -> deletedAt epoch ms
     let hasUserHistory = false;
@@ -755,10 +846,57 @@
       };
     }
 
+    function normalizeHabit(raw) {
+      return {
+        id: String(raw && raw.id ? raw.id : 'habit-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6)),
+        name: (raw && typeof raw.name === 'string' && raw.name.trim()) ? raw.name.trim() : 'Untitled habit',
+        kind: raw && raw.kind === 'bad' ? 'bad' : 'good',
+        start: (raw && isValidDateKey(raw.start)) ? raw.start : todayKey(),
+        updatedAt: (raw && typeof raw.updatedAt === 'number' && Number.isFinite(raw.updatedAt)) ? raw.updatedAt : Date.now()
+      };
+    }
+
+    function normalizeHabitLogs(raw) {
+      const out = {};
+      if (!raw || typeof raw !== 'object') return out;
+      Object.entries(raw).forEach(([k, v]) => {
+        if (!v || typeof v !== 'object') return;
+        const parts = k.split('::');
+        if (parts.length !== 2 || !parts[0] || !isValidDateKey(parts[1])) return;
+        if (typeof v.t !== 'number' || !Number.isFinite(v.t)) return;
+        out[k] = { d: v.d ? 1 : 0, t: v.t };
+      });
+      return out;
+    }
+
+    // Habits merge by updatedAt (deleted ones are dropped via the shared tombstones); check-ins merge per day by newest write
+    function mergeHabitState(localHabits, localLogs, remoteHabits, remoteLogs, tombstones) {
+      const byId = new Map();
+      [...(Array.isArray(localHabits) ? localHabits : []), ...(Array.isArray(remoteHabits) ? remoteHabits : [])].forEach((raw) => {
+        const h = normalizeHabit(raw);
+        const prev = byId.get(h.id);
+        if (!prev || h.updatedAt >= prev.updatedAt) byId.set(h.id, h);
+      });
+      const list = Array.from(byId.values())
+        .filter(h => !(tombstones && tombstones[h.id] && tombstones[h.id] >= h.updatedAt))
+        .sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+      const ids = new Set(list.map(h => h.id));
+      const logs = {};
+      [normalizeHabitLogs(localLogs), normalizeHabitLogs(remoteLogs)].forEach((src) => {
+        Object.entries(src).forEach(([k, v]) => {
+          if (!ids.has(k.split('::')[0])) return;
+          if (!logs[k] || v.t >= logs[k].t) logs[k] = v;
+        });
+      });
+      return { habits: list, logs };
+    }
+
     function buildSnapshotPayload() {
       return {
         tasks: reindexTasks(tasks),
         deletedIds: normalizeTombstones(deletedIds),
+        habits: habits.map(h => normalizeHabit(h)),
+        habitLogs: normalizeHabitLogs(habitLogs),
         updatedAt: Date.now(),
         deviceId: DEVICE_ID
       };
@@ -825,6 +963,11 @@
           const cleaned = mergeLedgerState(rawList, rawTombstones, [], {});
           tasks = cleaned.tasks;
           deletedIds = cleaned.deletedIds;
+          const hm = mergeHabitState(
+            Array.isArray(parsed.habits) ? parsed.habits : [], parsed.habitLogs || {}, [], {}, deletedIds
+          );
+          habits = hm.habits;
+          habitLogs = hm.logs;
           return tasks;
         }
       } catch (err) {
@@ -848,6 +991,8 @@
       try {
         tasks = reindexTasks(tasks).filter(t => !isTaskDeleted(t, deletedIds));
         deletedIds = normalizeTombstones(deletedIds);
+        habits = mergeHabitState(habits, habitLogs, [], {}, deletedIds).habits;
+        habitLogs = mergeHabitState(habits, habitLogs, [], {}, deletedIds).logs;
         hasUserHistory = true;
         writeLocalStorageOnly();
         try { localStorage.setItem(PENDING_SYNC_KEY, String(Date.now()) + Math.random()); } catch (_) {}
@@ -970,7 +1115,7 @@
       return ordered.filter(t => normalizeTier(t.tier) === currentFilter);
     }
 
-    function taskRowHtml(task) {
+    function taskRowHtml(task, narrow = false) {
       const safeTier = normalizeTier(task.tier);
       const tierMeta = TIER_STYLES[safeTier];
       const checkedAttr = task.completed ? 'checked' : '';
@@ -1005,7 +1150,7 @@
                 aria-label="Toggle task completion"
               />
 
-              <div class="min-w-0 flex-1 flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-2.5">
+              <div class="min-w-0 flex-1 flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-2.5 ${narrow ? 'lg:flex-col lg:items-start' : ''}">
                 <span class="flex flex-wrap items-center gap-1.5 shrink-0">
                   <span class="inline-block w-fit font-mono-code text-[10px] font-bold uppercase px-2 py-0.5 rounded border ${tierMeta.badgeClass} shrink-0">
                     ${tierMeta.label}
@@ -1067,8 +1212,7 @@
 
       renderDayHeader();
       updateProgress();
-      renderCalendar();
-      renderCalendarDayPanel();
+      renderCalendars();
 
       const visibleTasks = getFilteredTasks();
 
@@ -1083,7 +1227,177 @@
       bindTaskRowEvents(listEl);
     }
 
-    // ---- Calendar view
+    // ================= Habits =================
+    function habitKey(id, key) { return id + '::' + key; }
+    function isHabitDone(id, key) { const e = habitLogs[habitKey(id, key)]; return !!(e && e.d === 1); }
+    function hasHabitLog(id, key) { return !!habitLogs[habitKey(id, key)]; }
+    // A habit counts on a day once it has started (or if that day was logged)
+    function habitsForDay(key) { return habits.filter(h => key >= h.start || hasHabitLog(h.id, key)); }
+
+    function habitDayStats(key) {
+      const list = habitsForDay(key);
+      const st = { total: list.length, done: 0, goodTotal: 0, goodDone: 0, badTotal: 0, badDone: 0 };
+      list.forEach((h) => {
+        const done = isHabitDone(h.id, key);
+        if (h.kind === 'bad') { st.badTotal++; if (done) st.badDone++; } else { st.goodTotal++; if (done) st.goodDone++; }
+        if (done) st.done++;
+      });
+      st.pct = st.total ? Math.round((st.done / st.total) * 100) : 0;
+      st.goodPct = st.goodTotal ? Math.round((st.goodDone / st.goodTotal) * 100) : 0;
+      st.badPct = st.badTotal ? Math.round((st.badDone / st.badTotal) * 100) : 0;
+      return st;
+    }
+
+    // Day colour: split green | red by how many good / bad habits are tracked; stronger colour = more done
+    function habitFill(st, key) {
+      if (!st.total) return '';
+      if (key > todayKey() && st.done === 0) return '';
+      const G = '22,163,74';
+      const R = '255,59,29';
+      const ga = st.goodTotal ? (0.14 + 0.78 * (st.goodDone / st.goodTotal)).toFixed(2) : '0';
+      const ra = st.badTotal ? (0.14 + 0.78 * (st.badDone / st.badTotal)).toFixed(2) : '0';
+      if (!st.badTotal) return `rgba(${G},${ga})`;
+      if (!st.goodTotal) return `rgba(${R},${ra})`;
+      const split = ((st.goodTotal / st.total) * 100).toFixed(1);
+      return `linear-gradient(to right, rgba(${G},${ga}) 0, rgba(${G},${ga}) ${split}%, rgba(${R},${ra}) ${split}%, rgba(${R},${ra}) 100%)`;
+    }
+
+    function habitStreak(id, key) {
+      let n = 0;
+      let k = key;
+      while (isHabitDone(id, k) && n < 2000) { n++; k = shiftKey(k, -1); }
+      return n;
+    }
+
+    function addHabit(name, kind) {
+      const cleaned = String(name || '').trim();
+      if (!cleaned) return;
+      habits = [...habits, {
+        id: 'habit-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+        name: cleaned,
+        kind: kind === 'bad' ? 'bad' : 'good',
+        start: todayKey(),
+        updatedAt: Date.now()
+      }];
+      renderTasks();
+      saveTasks('HABIT ADDED');
+    }
+
+    function toggleHabit(id, key, checked) {
+      const now = Date.now();
+      habitLogs = { ...habitLogs, [habitKey(id, key)]: { d: checked ? 1 : 0, t: now } };
+      // Logging a day before the habit started moves its start back to that day
+      habits = habits.map(h => (h.id === id && key < h.start) ? { ...h, start: key, updatedAt: now } : h);
+      renderTasks();
+      saveTasks('HABIT SAVED');
+    }
+
+    function deleteHabit(id) {
+      const h = habits.find(x => x.id === id);
+      if (!h) return;
+      if (!window.confirm('Delete habit "' + h.name + '" and its whole history?')) return;
+      deletedIds = { ...normalizeTombstones(deletedIds), [id]: Date.now() };
+      habits = habits.filter(x => x.id !== id);
+      const logs = {};
+      Object.keys(habitLogs).forEach((k) => { if (!k.startsWith(id + '::')) logs[k] = habitLogs[k]; });
+      habitLogs = logs;
+      renderTasks();
+      saveTasks('HABIT DELETED');
+    }
+
+    let editingHabitId = null;
+    function openHabitModal(id) {
+      const h = habits.find(x => x.id === id);
+      if (!h) return;
+      editingHabitId = id;
+      document.getElementById('habit-edit-name').value = h.name;
+      document.getElementById('habit-edit-kind').value = h.kind;
+      const modal = document.getElementById('habit-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.getElementById('habit-edit-name').focus();
+    }
+    function closeHabitModal() {
+      editingHabitId = null;
+      const modal = document.getElementById('habit-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function habitRowHtml(h, key) {
+      const done = isHabitDone(h.id, key);
+      const good = h.kind !== 'bad';
+      const notStarted = key < h.start && !hasHabitLog(h.id, key);
+      const streak = done ? habitStreak(h.id, key) : 0;
+      const rowBg = done ? (good ? 'bg-[#E3F5E9]' : 'bg-[#FFE9E5]') : 'bg-[#FAF9F5]';
+      const startD = parseKey(h.start);
+      return `
+        <div class="habit-row flex items-center justify-between gap-3 px-4 sm:px-6 py-3 border-b-2 border-[#111111] ${rowBg} ${notStarted ? 'opacity-60' : ''}" data-habit-id="${escapeHtml(h.id)}">
+          <label class="flex items-center gap-3 min-w-0 flex-1 cursor-pointer">
+            <input type="checkbox" class="habit-check w-5 h-5 shrink-0 cursor-pointer ${good ? 'accent-[#16A34A]' : 'accent-[#FF3B1D]'}" ${done ? 'checked' : ''} aria-label="${good ? 'Done' : 'Avoided'}: ${escapeHtml(h.name)}" />
+            <span class="min-w-0 flex flex-col gap-1 sm:flex-row sm:flex-wrap sm:items-center sm:gap-2.5">
+              <span class="inline-block w-fit font-mono-code text-[10px] font-bold uppercase px-2 py-0.5 rounded border border-[#111111] text-white ${good ? 'bg-[#16A34A]' : 'bg-[#FF3B1D]'}">${good ? 'GOOD' : 'BAD'}</span>
+              <span class="text-sm font-medium break-words">${escapeHtml(h.name)}</span>
+              ${streak >= 2 ? `<span class="inline-block w-fit font-mono-code text-[10px] font-bold px-1.5 py-0.5 rounded border border-[#111111] bg-[#F59E0B] text-[#111111]">${streak}-DAY STREAK</span>` : ''}
+              ${notStarted ? `<span class="font-mono-code text-[10px] font-bold text-[#555555]">STARTS ${MONTH_NAMES[startD.getMonth()]} ${startD.getDate()}</span>` : ''}
+            </span>
+          </label>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" class="habit-edit-btn font-mono-code text-[10px] font-bold uppercase px-2 py-1 rounded border border-[#111111] bg-white hover:bg-[#0047FF] hover:text-white transition-colors cursor-pointer">EDIT</button>
+            <button type="button" class="habit-del-btn font-mono-code text-[10px] font-bold uppercase px-2 py-1 rounded border border-[#111111] bg-white hover:bg-[#FF3B1D] hover:text-white transition-colors cursor-pointer">DEL</button>
+          </div>
+        </div>`;
+    }
+
+    function renderHabitPanel() {
+      const listEl = document.getElementById('hab-day-list');
+      const sumEl = document.getElementById('hab-summary');
+      if (!listEl || !sumEl) return;
+      const key = habDate;
+      const st = habitDayStats(key);
+
+      document.getElementById('hab-day-title').textContent = formatDayLong(key);
+      document.getElementById('hab-day-counter').textContent = `${st.done} / ${st.total} DONE`;
+      document.getElementById('hab-day-islamic').textContent = islamicLine(key);
+
+      const bar = (label, done, total, pct, color) => `
+        <div class="mb-2.5 last:mb-0">
+          <div class="flex justify-between font-mono-code text-[10px] font-bold uppercase mb-1">
+            <span>${label}</span><span>${total ? `${done}/${total} · ${pct}%` : 'NONE TRACKED'}</span>
+          </div>
+          <div class="h-3 border-2 border-[#111111] rounded bg-[#E6E3DA] overflow-hidden">
+            <div class="h-full" style="width:${total ? pct : 0}%;background:${color}"></div>
+          </div>
+        </div>`;
+
+      sumEl.innerHTML = st.total === 0
+        ? '<p class="font-mono-code text-[11px] font-bold uppercase text-[#555555]">[NO HABITS YET]</p><p class="text-sm mt-1">Add a <b>good</b> habit to build or a <b>bad</b> one to quit with the form below. Check a habit off when you did it (or avoided it).</p>'
+        : `<div class="flex items-end justify-between gap-3 mb-3">
+             <div>
+               <p class="font-mono-code text-[10px] uppercase tracking-widest text-[#555555]">OVERALL</p>
+               <p class="text-4xl font-extrabold leading-none">${st.pct}%</p>
+             </div>
+             <p class="font-mono-code text-[11px] font-bold text-right">${st.done} DONE<br>${st.total - st.done} NOT DONE</p>
+           </div>
+           ${bar('GOOD · DONE', st.goodDone, st.goodTotal, st.goodPct, '#16A34A')}
+           ${bar('BAD · AVOIDED', st.badDone, st.badTotal, st.badPct, '#FF3B1D')}`;
+
+      const good = habits.filter(h => h.kind !== 'bad');
+      const bad = habits.filter(h => h.kind === 'bad');
+      const section = (title, hint, color, list, emptyMsg) => `
+        <div class="px-4 sm:px-6 py-2 flex items-center justify-between gap-2 border-b-2 border-[#111111] font-mono-code text-[10px] font-bold uppercase" style="background:${color}">
+          <span>${title}</span><span>${hint}</span>
+        </div>
+        ${list.length ? list.map(h => habitRowHtml(h, key)).join('') : `<div class="px-4 sm:px-6 py-4 border-b-2 border-[#111111] text-sm text-[#555555]">${emptyMsg}</div>`}`;
+
+      listEl.innerHTML =
+        section('[GOOD HABITS · BUILD]', '☑ = DONE', '#CDEBD7', good, 'No good habits yet.') +
+        section('[BAD HABITS · QUIT]', '☑ = AVOIDED', '#FFD3CB', bad, 'No bad habits yet.');
+    }
+
+    // ================= Calendar engine (Calendar tab + Habits tab) =================
+    const CAL_PREFS_KEY = 'swiss_daily_todo_cal_prefs_v1';
+    const HIJRI_MONTHS = ['MUHARRAM', 'SAFAR', "RABI' I", "RABI' II", 'JUMADA I', 'JUMADA II', 'RAJAB', "SHA'BAN", 'RAMADAN', 'SHAWWAL', "DHU AL-QI'DAH", 'DHU AL-HIJJAH'];
     const TIER_CHIP = {
       'TIER 01': 'bg-[#111111] text-white',
       'TIER 02': 'bg-[#FF3B1D] text-white',
@@ -1094,103 +1408,577 @@
       'TIER 02': 'bg-[#FF3B1D]',
       'TIER 03': 'bg-[#0047FF]'
     };
+    const CAL = {
+      cal: { mode: 'tasks', anchor: todayKey() },
+      hab: { mode: 'habits', anchor: todayKey() }
+    };
+    let calPrefs = { hijri: false, islamic: true, adj: 0, views: { cal: 'month', hab: 'month' } };
 
-    function renderCalendar() {
-      const grid = document.getElementById('cal-grid');
-      const weekdays = document.getElementById('cal-weekdays');
-      const monthLabel = document.getElementById('cal-month-label');
-      if (!grid || !weekdays || !monthLabel) return;
+    function loadCalPrefs() {
+      try {
+        const raw = localStorage.getItem(CAL_PREFS_KEY);
+        if (!raw) return;
+        const p = JSON.parse(raw) || {};
+        const okView = (v) => ['week', 'month', 'year'].includes(v);
+        calPrefs = {
+          hijri: !!p.hijri,
+          islamic: p.islamic !== false,
+          adj: [-1, 0, 1].includes(p.adj) ? p.adj : 0,
+          views: {
+            cal: okView(p.views && p.views.cal) ? p.views.cal : 'month',
+            hab: okView(p.views && p.views.hab) ? p.views.hab : 'month'
+          }
+        };
+      } catch (_) {}
+    }
+    function saveCalPrefs() {
+      try { localStorage.setItem(CAL_PREFS_KEY, JSON.stringify(calPrefs)); } catch (_) {}
+    }
+    function selOf(p) { return p === 'cal' ? selectedDate : habDate; }
 
-      monthLabel.textContent = MONTH_LONG[calMonth] + ' ' + calYear;
-      weekdays.innerHTML = Array.from({ length: 7 }, (_, i) =>
-        `<div class="py-1.5">${DAY_NAMES[(WEEK_START + i) % 7]}</div>`
-      ).join('');
+    // ---- Hijri (Umm al-Qura via the browser's Intl; "adj" shifts it by a day if your local sighting differs)
+    let hijriFmt = null;
+    const hijriCache = new Map();
+    function hijriOf(key) {
+      const ck = key + '|' + calPrefs.adj;
+      if (hijriCache.has(ck)) return hijriCache.get(ck);
+      let out = null;
+      try {
+        if (!hijriFmt) {
+          hijriFmt = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn', { day: 'numeric', month: 'numeric', year: 'numeric' });
+        }
+        const d = parseKey(key);
+        d.setDate(d.getDate() + calPrefs.adj);
+        d.setHours(12);
+        const parts = {};
+        hijriFmt.formatToParts(d).forEach((pt) => { parts[pt.type] = pt.value; });
+        const y = parseInt(parts.year, 10);
+        const m = parseInt(parts.month, 10);
+        const dd = parseInt(parts.day, 10);
+        if (y && m >= 1 && m <= 12 && dd) out = { y, m, d: dd };
+      } catch (_) {}
+      hijriCache.set(ck, out);
+      return out;
+    }
+    function hijriAvailable() { return !!hijriOf(todayKey()); }
+    function hijriActive() { return calPrefs.hijri && hijriAvailable(); }
 
-      const offset = (new Date(calYear, calMonth, 1).getDay() - WEEK_START + 7) % 7;
-      const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
-      const rows = Math.ceil((offset + daysInMonth) / 7);
-      const today = todayKey();
+    function sysParts(key, sys) {
+      if (sys === 'hijri') {
+        const h = hijriOf(key);
+        if (h) return { y: h.y, m: h.m, d: h.d, mName: HIJRI_MONTHS[h.m - 1] };
+      }
+      const d = parseKey(key);
+      return { y: d.getFullYear(), m: d.getMonth() + 1, d: d.getDate(), mName: MONTH_NAMES[d.getMonth()] };
+    }
 
-      const byDate = {};
-      [...tasks]
-        .sort((a, b) => (a.orderIndex ?? 0) - (b.orderIndex ?? 0))
-        .forEach((t) => { (byDate[t.date] = byDate[t.date] || []).push(t); });
+    function islamicInfo(key) {
+      if (!calPrefs.islamic) return null;
+      const h = hijriOf(key);
+      if (!h) return null;
+      const info = { ramadan: h.m === 9, white: false, eid: false, label: '' };
+      // White days: 13th-15th of each Hijri month (not in Ramadan; the 13th of Dhu al-Hijjah is a Tashreeq day)
+      if (h.m !== 9 && h.d >= 13 && h.d <= 15 && !(h.m === 12 && h.d === 13)) info.white = true;
+      if (h.m === 1 && h.d === 1) info.label = 'ISLAMIC NEW YEAR';
+      else if (h.m === 1 && h.d === 10) info.label = 'ASHURA';
+      else if (h.m === 9 && h.d === 1) info.label = 'RAMADAN BEGINS';
+      else if (h.m === 10 && h.d === 1) { info.label = 'EID AL-FITR'; info.eid = true; }
+      else if (h.m === 12 && h.d === 9) info.label = 'DAY OF ARAFAH';
+      else if (h.m === 12 && h.d === 10) { info.label = 'EID AL-ADHA'; info.eid = true; }
+      return info;
+    }
 
-      let html = '';
-      for (let i = 0; i < rows * 7; i++) {
-        const d = new Date(calYear, calMonth, 1 - offset + i);
-        const key = dateKey(d);
-        const inMonth = d.getMonth() === calMonth;
-        const list = byDate[key] || [];
-        const isSelected = key === selectedDate;
-        const isToday = key === today;
+    function islamicLine(key) {
+      const h = hijriOf(key);
+      if (!h) return '';
+      const info = islamicInfo(key);
+      const bits = [`${HIJRI_MONTHS[h.m - 1]} ${h.d}, ${h.y} AH`];
+      if (info && info.ramadan) bits.push('RAMADAN');
+      if (info && info.white) bits.push('WHITE DAY (FASTING)');
+      if (info && info.label) bits.push(info.label);
+      return bits.join(' · ');
+    }
 
-        const chips = list.slice(0, 3).map((t) => {
+    // ---- Ranges (a "month" is a Gregorian or a Hijri month depending on the HIJRI switch)
+    function weekStartKey(key) {
+      const back = (parseKey(key).getDay() - WEEK_START + 7) % 7;
+      return shiftKey(key, -back);
+    }
+    function monthRange(anchorKey) {
+      const hj = hijriActive() ? hijriOf(anchorKey) : null;
+      if (hj) {
+        const start = shiftKey(anchorKey, -(hj.d - 1));
+        const nxt = hijriOf(shiftKey(start, 29));
+        return { start, len: (nxt && nxt.d === 1) ? 29 : 30, system: 'hijri' };
+      }
+      const d = parseKey(anchorKey);
+      return {
+        start: dateKey(new Date(d.getFullYear(), d.getMonth(), 1)),
+        len: new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate(),
+        system: 'greg'
+      };
+    }
+    function rangeEnd(r) { return shiftKey(r.start, r.len - 1); }
+    function nextMonthStart(anchorKey) { const r = monthRange(anchorKey); return shiftKey(r.start, r.len); }
+    function prevMonthStart(anchorKey) { return monthRange(shiftKey(monthRange(anchorKey).start, -1)).start; }
+    function yearMonths(anchorKey) {
+      let a;
+      if (hijriActive() && hijriOf(anchorKey)) {
+        a = monthRange(anchorKey).start;
+        const h = hijriOf(a);
+        for (let i = 1; i < h.m; i++) a = prevMonthStart(a);
+      } else {
+        a = dateKey(new Date(parseKey(anchorKey).getFullYear(), 0, 1));
+      }
+      const out = [];
+      for (let i = 0; i < 12; i++) {
+        const r = monthRange(a);
+        out.push(r);
+        a = shiftKey(r.start, r.len);
+      }
+      return out;
+    }
+    function stepAnchor(p, dir) {
+      const inst = CAL[p];
+      const view = calPrefs.views[p];
+      if (view === 'week') {
+        inst.anchor = shiftKey(inst.anchor, 7 * dir);
+      } else if (view === 'month') {
+        inst.anchor = dir > 0 ? nextMonthStart(inst.anchor) : prevMonthStart(inst.anchor);
+      } else {
+        for (let i = 0; i < 12; i++) inst.anchor = dir > 0 ? nextMonthStart(inst.anchor) : prevMonthStart(inst.anchor);
+      }
+    }
+
+    // ---- Titles
+    function spanLabel(s, e, sys) {
+      const a = sysParts(s, sys);
+      const b = sysParts(e, sys);
+      const suf = sys === 'hijri' ? ' AH' : '';
+      if (a.y === b.y && a.m === b.m) return `${a.mName} ${a.d} – ${b.d}, ${a.y}${suf}`;
+      if (a.y === b.y) return `${a.mName} ${a.d} – ${b.mName} ${b.d}, ${a.y}${suf}`;
+      return `${a.mName} ${a.d}, ${a.y} – ${b.mName} ${b.d}, ${b.y}${suf}`;
+    }
+    function monthsLabel(s, e, sys) {
+      const a = sysParts(s, sys);
+      const b = sysParts(e, sys);
+      const suf = sys === 'hijri' ? ' AH' : '';
+      if (a.y === b.y && a.m === b.m) return `${a.mName} ${a.y}${suf}`;
+      if (a.y === b.y) return `${a.mName} – ${b.mName} ${a.y}${suf}`;
+      return `${a.mName} ${a.y} – ${b.mName} ${b.y}${suf}`;
+    }
+    function yearsLabel(s, e, sys) {
+      const a = sysParts(s, sys);
+      const b = sysParts(e, sys);
+      const suf = sys === 'hijri' ? ' AH' : '';
+      return a.y === b.y ? `${a.y}${suf}` : `${a.y} – ${b.y}${suf}`;
+    }
+    function calTitles(p) {
+      const view = calPrefs.views[p];
+      const anchor = CAL[p].anchor;
+      const sys = hijriActive() ? 'hijri' : 'greg';
+      const alt = sys === 'hijri' ? 'greg' : 'hijri';
+      const showAlt = alt === 'greg' || hijriAvailable();
+      let title;
+      let sub;
+      if (view === 'week') {
+        const s = weekStartKey(anchor);
+        const e = shiftKey(s, 6);
+        title = spanLabel(s, e, sys);
+        sub = spanLabel(s, e, alt);
+      } else if (view === 'month') {
+        const r = monthRange(anchor);
+        const a = sysParts(r.start, sys);
+        title = sys === 'hijri' ? `${HIJRI_MONTHS[a.m - 1]} ${a.y} AH` : `${MONTH_LONG[a.m - 1]} ${a.y}`;
+        sub = monthsLabel(r.start, rangeEnd(r), alt);
+      } else {
+        const ms = yearMonths(anchor);
+        const s = ms[0].start;
+        const e = rangeEnd(ms[11]);
+        const a = sysParts(s, sys);
+        title = sys === 'hijri' ? `${a.y} AH` : String(a.y);
+        sub = yearsLabel(s, e, alt);
+      }
+      return { title, sub: showAlt ? sub : '' };
+    }
+
+    // ---- Toolbar
+    function calToolbarHtml(p) {
+      const kicker = p === 'cal' ? '[CALENDAR · LINKED TO TASKS]' : '[HABIT CALENDAR · GOOD vs BAD]';
+      const nav = 'font-mono-code text-[12px] font-bold px-3 py-1.5 rounded-md border-2 border-[#111111] bg-white hover:bg-[#E6E3DA] cursor-pointer';
+      const seg = 'cal-seg font-mono-code text-[11px] font-bold uppercase px-3 py-2 border-2 border-[#111111] cursor-pointer';
+      const tgl = 'cal-tgl font-mono-code text-[10px] font-bold uppercase px-2.5 py-1.5 rounded-md border-2 border-[#111111] cursor-pointer';
+      const legend = p === 'cal'
+        ? '<span class="flex items-center gap-1"><i class="inline-block w-2.5 h-2.5 bg-[#111111]"></i>T01</span><span class="flex items-center gap-1"><i class="inline-block w-2.5 h-2.5 bg-[#FF3B1D]"></i>T02</span><span class="flex items-center gap-1"><i class="inline-block w-2.5 h-2.5 bg-[#0047FF]"></i>T03</span>'
+        : '<span class="flex items-center gap-1"><i class="inline-block w-2.5 h-2.5 bg-[#16A34A]"></i>GOOD HABITS</span><span class="flex items-center gap-1"><i class="inline-block w-2.5 h-2.5 bg-[#FF3B1D]"></i>BAD HABITS (AVOID)</span><span class="text-[#555555]">DAY SPLIT = SHARE OF GOOD / BAD · STRONGER = MORE DONE</span>';
+      return `
+        <div class="p-4 sm:p-5 border-b-2 border-[#111111] flex flex-wrap items-center justify-between gap-3">
+          <div class="min-w-0">
+            <p class="font-mono-code text-[11px] uppercase tracking-widest text-[#555555] mb-1">${kicker}</p>
+            <h2 id="${p}-title" class="text-2xl sm:text-3xl font-extrabold tracking-tight uppercase leading-none"></h2>
+            <p id="${p}-subtitle" class="font-mono-code text-[11px] font-bold text-[#555555] mt-1.5 min-h-[14px]"></p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="flex items-center gap-1.5">
+              <button type="button" data-act="prev" aria-label="Previous" class="${nav}">‹</button>
+              <button type="button" data-act="today" class="${nav} text-[11px] uppercase">TODAY</button>
+              <button type="button" data-act="next" aria-label="Next" class="${nav}">›</button>
+            </div>
+            <div class="flex items-center">
+              <button type="button" data-act="view-week" class="${seg} rounded-l-md">WEEK</button>
+              <button type="button" data-act="view-month" class="${seg} border-l-0">MONTH</button>
+              <button type="button" data-act="view-year" class="${seg} border-l-0 rounded-r-md">YEAR</button>
+            </div>
+          </div>
+        </div>
+        <div class="px-4 sm:px-5 py-2 border-b-2 border-[#111111] bg-[#F0EDE4] flex flex-wrap items-center gap-x-4 gap-y-2 font-mono-code text-[10px] font-bold uppercase">
+          <span class="flex flex-wrap items-center gap-x-3 gap-y-1">${legend}</span>
+          <span class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[#92400E]">
+            <span class="flex items-center gap-1"><i class="inline-block w-3 h-1 bg-[#F59E0B]"></i>RAMADAN</span>
+            <span>○ WHITE DAYS</span><span>★ EID</span>
+          </span>
+          <span class="flex flex-wrap items-center gap-2 sm:ml-auto">
+            <button type="button" data-act="islamic" class="${tgl}">ISLAMIC MARKS</button>
+            <button type="button" data-act="hijri" class="${tgl} hijri-ctl">HIJRI VIEW</button>
+            <select data-act="adj" aria-label="Hijri date adjustment" class="hijri-ctl font-mono-code text-[10px] font-bold uppercase bg-white border-2 border-[#111111] rounded-md px-1.5 py-1.5 cursor-pointer">
+              <option value="-1">HIJRI −1 DAY</option>
+              <option value="0">HIJRI ±0</option>
+              <option value="1">HIJRI +1 DAY</option>
+            </select>
+          </span>
+        </div>`;
+    }
+
+    function syncToolbar(p) {
+      const root = document.getElementById(p === 'cal' ? 'view-calendar' : 'view-habits');
+      if (!root) return;
+      const t = calTitles(p);
+      document.getElementById(p + '-title').textContent = t.title;
+      document.getElementById(p + '-subtitle').textContent = t.sub;
+      const segOn = 'bg-[#111111] text-white';
+      const segOff = 'bg-white text-[#111111] hover:bg-[#E6E3DA]';
+      ['week', 'month', 'year'].forEach((v) => {
+        const b = root.querySelector(`[data-act="view-${v}"]`);
+        if (!b) return;
+        b.classList.remove(...segOn.split(' '), ...segOff.split(' '));
+        b.classList.add(...(calPrefs.views[p] === v ? segOn : segOff).split(' '));
+      });
+      const tglOn = 'bg-[#0047FF] text-white';
+      const tglOff = 'bg-white text-[#111111] hover:bg-[#E6E3DA]';
+      const setTgl = (act, on, label) => {
+        const b = root.querySelector(`[data-act="${act}"]`);
+        if (!b) return;
+        b.textContent = `${label}: ${on ? 'ON' : 'OFF'}`;
+        b.classList.remove(...tglOn.split(' '), ...tglOff.split(' '));
+        b.classList.add(...(on ? tglOn : tglOff).split(' '));
+      };
+      setTgl('islamic', calPrefs.islamic, 'ISLAMIC MARKS');
+      setTgl('hijri', hijriActive(), 'HIJRI VIEW');
+      const adj = root.querySelector('select[data-act="adj"]');
+      if (adj) adj.value = String(calPrefs.adj);
+      const showHijri = hijriAvailable();
+      root.querySelectorAll('.hijri-ctl').forEach((el) => el.classList.toggle('hidden', !showHijri));
+    }
+
+    // ---- Cells / columns / mini months
+    function buildCtx(p) {
+      const ctx = { today: todayKey(), byDate: {} };
+      if (CAL[p].mode === 'tasks') {
+        [...tasks]
+          .sort((a, b) => (a.orderIndex ?? 0) - (b.orderIndex ?? 0))
+          .forEach((t) => { (ctx.byDate[t.date] = ctx.byDate[t.date] || []).push(t); });
+      }
+      return ctx;
+    }
+
+    function dayTip(key) {
+      const line = islamicLine(key);
+      return formatDayLong(key) + (line ? ' — ' + line : '');
+    }
+
+    function dayCellHtml(p, key, ctx, inRange) {
+      const sel = key === selOf(p);
+      const isToday = key === ctx.today;
+      const info = islamicInfo(key);
+      const hj = hijriActive() ? hijriOf(key) : null;
+      const g = parseKey(key);
+      const num = hj ? hj.d : g.getDate();
+      let sec = '';
+      if (hj) {
+        sec = g.getDate() === 1 ? MONTH_NAMES[g.getMonth()] + ' 1' : String(g.getDate());
+      } else if (calPrefs.islamic) {
+        const h = hijriOf(key);
+        if (h && h.d === 1) sec = HIJRI_MONTHS[h.m - 1];
+      }
+      const marks = [];
+      if (info && info.white) marks.push('○');
+      if (info && info.eid) marks.push('★');
+      const label = info ? (info.label || (info.white ? 'WHITE DAY' : '')) : '';
+
+      let content = '';
+      let style = '';
+      if (CAL[p].mode === 'tasks') {
+        const list = ctx.byDate[key] || [];
+        const chips = list.slice(0, 4).map((t) => {
           const tier = normalizeTier(t.tier);
           const prefix = t.time ? formatTime(t.time).replace(':00 ', '').replace(' ', '').toLowerCase() + ' ' : '';
           return `<span class="block truncate font-mono-code text-[10px] leading-4 px-1 rounded ${TIER_CHIP[tier]} ${t.completed ? 'line-through opacity-50' : ''}">${escapeHtml(prefix + t.text)}</span>`;
         }).join('');
-        const more = list.length > 3
-          ? `<span class="font-mono-code text-[10px] font-bold text-[#444444]">+${list.length - 3} MORE</span>`
-          : '';
+        const more = list.length > 4 ? `<span class="font-mono-code text-[10px] font-bold text-[#444444]">+${list.length - 4} MORE</span>` : '';
         const dots = list.slice(0, 6).map((t) =>
           `<span class="w-1.5 h-1.5 rounded-full ${TIER_DOT[normalizeTier(t.tier)]} ${t.completed ? 'opacity-40' : ''}"></span>`
         ).join('');
-
-        html += `
-          <button
-            type="button"
-            data-date="${key}"
-            aria-label="${escapeHtml(formatDayLong(key))}, ${list.length} tasks"
-            class="cal-cell text-left flex flex-col gap-1 min-h-[58px] sm:min-h-[96px] p-1 sm:p-1.5 border-b border-r border-[#111111]/40 [&:nth-child(7n)]:border-r-0 overflow-hidden cursor-pointer ${isSelected ? 'cal-selected bg-[#F0EDE4]' : 'bg-[#FAF9F5] hover:bg-[#F5F2EA]'} ${inMonth ? '' : 'opacity-40'}"
-          >
-            <span class="font-mono-code text-[11px] font-bold w-fit ${isToday ? 'bg-[#FF3B1D] text-white px-1.5 rounded' : ''}">${d.getDate()}</span>
-            <span class="hidden sm:flex flex-col gap-0.5 min-w-0">${chips}${more}</span>
-            <span class="sm:hidden flex flex-wrap gap-0.5">${dots}</span>
-          </button>`;
+        content = `<span class="hidden sm:flex flex-col gap-0.5 min-w-0">${chips}${more}</span><span class="sm:hidden flex flex-wrap gap-0.5">${dots}</span>`;
+      } else {
+        const st = habitDayStats(key);
+        const fill = habitFill(st, key);
+        if (fill) style = ` style="background:${fill}"`;
+        if (st.total && (key <= ctx.today || st.done)) {
+          content = `<span class="mt-auto font-mono-code text-[10px] font-bold">${st.done}/${st.total}<span class="hidden sm:inline"> · ${st.pct}%</span></span>`;
+        }
       }
-      grid.innerHTML = html;
+
+      return `
+        <button type="button" data-date="${key}" title="${escapeHtml(dayTip(key))}" aria-label="${escapeHtml(dayTip(key))}"
+          class="cal-cell cal-month-cell text-left flex flex-col gap-0.5 min-h-[58px] sm:min-h-[96px] p-1 sm:p-1.5 border-b border-r border-[#111111]/40 [&:nth-child(7n)]:border-r-0 overflow-hidden cursor-pointer bg-[#FAF9F5] hover:brightness-95 ${sel ? 'cal-selected' : ''} ${info && info.ramadan ? 'cal-ramadan' : ''} ${inRange ? '' : 'opacity-40'}"${style}>
+          <span class="flex items-start justify-between gap-1 w-full">
+            <span class="flex items-baseline gap-1 min-w-0">
+              <span class="font-mono-code text-[11px] font-bold w-fit ${isToday ? 'bg-[#FF3B1D] text-white px-1.5 rounded' : ''}">${num}</span>
+              <span class="font-mono-code text-[9px] text-[#555555] truncate">${escapeHtml(sec)}</span>
+            </span>
+            <span class="font-mono-code text-[10px] font-bold text-[#92400E] shrink-0">${marks.join(' ')}</span>
+          </span>
+          ${label ? `<span class="hidden sm:block truncate font-mono-code text-[9px] font-bold text-[#92400E]">${label}</span>` : ''}
+          ${content}
+        </button>`;
     }
 
-    function renderCalendarDayPanel() {
+    function weekdayHeaderHtml() {
+      return `<div class="grid grid-cols-7 bg-[#111111] text-[#FAF9F5] font-mono-code text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-center">${
+        Array.from({ length: 7 }, (_, i) => `<div class="py-1.5">${DAY_NAMES[(WEEK_START + i) % 7]}</div>`).join('')
+      }</div>`;
+    }
+
+    function monthBodyHtml(p) {
+      const r = monthRange(CAL[p].anchor);
+      const offset = (parseKey(r.start).getDay() - WEEK_START + 7) % 7;
+      const rows = Math.ceil((offset + r.len) / 7);
+      const ctx = buildCtx(p);
+      let cells = '';
+      for (let i = 0; i < rows * 7; i++) {
+        const key = shiftKey(r.start, i - offset);
+        cells += dayCellHtml(p, key, ctx, i >= offset && i < offset + r.len);
+      }
+      return weekdayHeaderHtml() + `<div class="cal-month-grid grid grid-cols-7 border-b-2 border-[#111111]" style="--cal-rows:${rows}">${cells}</div>`;
+    }
+
+    function weekColHtml(p, key, ctx) {
+      const sel = key === selOf(p);
+      const isToday = key === ctx.today;
+      const info = islamicInfo(key);
+      const hj = hijriActive() ? hijriOf(key) : null;
+      const g = parseKey(key);
+      const num = hj ? hj.d : g.getDate();
+      const secondary = hj ? `${MONTH_NAMES[g.getMonth()]} ${g.getDate()}` : (hijriOf(key) && calPrefs.islamic ? `${HIJRI_MONTHS[hijriOf(key).m - 1]} ${hijriOf(key).d}` : '');
+      const marks = (info && info.white ? '○ ' : '') + (info && info.eid ? '★' : '');
+      const label = info ? (info.label || (info.white ? 'WHITE DAY' : '')) : '';
+
+      let body = '';
+      let style = '';
+      if (CAL[p].mode === 'tasks') {
+        const list = ctx.byDate[key] || [];
+        body = list.length
+          ? list.map((t) => {
+              const tier = normalizeTier(t.tier);
+              return `<div class="rounded px-1.5 py-1 text-[11px] font-medium leading-snug break-words ${TIER_CHIP[tier]} ${t.completed ? 'line-through opacity-60' : ''}">${t.time ? `<b class="font-mono-code">${escapeHtml(formatTime(t.time))}</b> ` : ''}${escapeHtml(t.text)}</div>`;
+            }).join('')
+          : '<div class="font-mono-code text-[10px] text-[#999999] uppercase">—</div>';
+      } else {
+        const st = habitDayStats(key);
+        const fill = habitFill(st, key);
+        if (fill) style = ` style="background:${fill}"`;
+        const list = habitsForDay(key);
+        body = (st.total ? `<div class="font-mono-code text-[10px] font-bold mb-1">${st.done}/${st.total} · ${st.pct}%</div>` : '<div class="font-mono-code text-[10px] text-[#999999] uppercase">—</div>')
+          + list.map((h) => {
+              const done = isHabitDone(h.id, key);
+              return `<div class="flex items-center gap-1.5 text-[11px] leading-snug"><span class="w-2 h-2 shrink-0 rounded-sm border border-[#111111] ${h.kind === 'bad' ? 'bg-[#FF3B1D]' : 'bg-[#16A34A]'} ${done ? '' : 'opacity-25'}"></span><span class="break-words min-w-0 ${done ? 'font-semibold' : 'text-[#555555]'}">${escapeHtml(h.name)}</span></div>`;
+            }).join('');
+      }
+
+      return `
+        <div data-date="${key}" role="button" tabindex="0" title="${escapeHtml(dayTip(key))}"
+          class="cal-week-col cursor-pointer bg-[#FAF9F5] border-b md:border-b-0 md:border-r border-[#111111]/40 [&:nth-child(7n)]:border-r-0 p-2 flex flex-col gap-1.5 ${sel ? 'cal-selected' : ''} ${info && info.ramadan ? 'cal-ramadan' : ''}"${style}>
+          <div class="flex items-baseline justify-between gap-2">
+            <span class="font-mono-code text-[11px] font-bold uppercase">${DAY_NAMES[g.getDay()]} <span class="${isToday ? 'bg-[#FF3B1D] text-white px-1.5 rounded' : ''}">${num}</span></span>
+            <span class="font-mono-code text-[9px] text-[#555555] truncate">${escapeHtml(secondary)}</span>
+          </div>
+          ${(marks || label) ? `<div class="font-mono-code text-[9px] font-bold text-[#92400E] truncate">${marks} ${label}</div>` : ''}
+          <div class="flex flex-col gap-1 min-w-0">${body}</div>
+        </div>`;
+    }
+
+    function weekBodyHtml(p) {
+      const start = weekStartKey(CAL[p].anchor);
+      const ctx = buildCtx(p);
+      let cols = '';
+      for (let i = 0; i < 7; i++) cols += weekColHtml(p, shiftKey(start, i), ctx);
+      return `<div class="grid grid-cols-1 md:grid-cols-7 border-b-2 border-[#111111]">${cols}</div>`;
+    }
+
+    function miniMonthHtml(p, r, ctx) {
+      const offset = (parseKey(r.start).getDay() - WEEK_START + 7) % 7;
+      const a = sysParts(r.start, r.system);
+      const name = r.system === 'hijri' ? HIJRI_MONTHS[a.m - 1] : MONTH_LONG[a.m - 1];
+      let cells = '<span></span>'.repeat(offset);
+      for (let i = 0; i < r.len; i++) {
+        const key = shiftKey(r.start, i);
+        const info = islamicInfo(key);
+        const num = r.system === 'hijri' ? i + 1 : i + 1;
+        let style = '';
+        let dot = '';
+        if (CAL[p].mode === 'tasks') {
+          if ((ctx.byDate[key] || []).length) dot = '<span class="absolute bottom-0.5 left-1/2 -translate-x-1/2 w-1 h-1 rounded-full bg-[#111111]"></span>';
+        } else {
+          const fill = habitFill(habitDayStats(key), key);
+          if (fill) style = ` style="background:${fill}"`;
+        }
+        cells += `<button type="button" data-date="${key}" title="${escapeHtml(dayTip(key))}"
+          class="relative h-7 sm:h-8 font-mono-code text-[10px] font-bold flex items-center justify-center cursor-pointer hover:brightness-95 bg-[#FAF9F5] border border-[#111111]/10 ${key === selOf(p) ? 'cal-selected' : ''} ${key === ctx.today ? 'text-[#FF3B1D] underline decoration-2' : ''} ${info && info.ramadan ? 'border-b-2 border-b-[#F59E0B]' : ''} ${info && info.white ? 'cal-white-mini' : ''}"${style}>${num}${dot}</button>`;
+      }
+      return `
+        <div class="p-3 border-b border-r border-[#111111]/40 bg-[#FAF9F5]">
+          <button type="button" data-gomonth="${r.start}" class="font-mono-code text-[11px] font-bold uppercase mb-2 hover:text-[#FF3B1D] cursor-pointer">${name}</button>
+          <div class="grid grid-cols-7 gap-px font-mono-code text-[9px] text-[#555555] text-center mb-1">${Array.from({ length: 7 }, (_, i) => `<span>${DAY_NAMES[(WEEK_START + i) % 7][0]}</span>`).join('')}</div>
+          <div class="grid grid-cols-7 gap-px">${cells}</div>
+        </div>`;
+    }
+
+    function yearBodyHtml(p) {
+      const ctx = buildCtx(p);
+      const months = yearMonths(CAL[p].anchor);
+      return `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 border-b-2 border-[#111111]">${months.map(r => miniMonthHtml(p, r, ctx)).join('')}</div>`;
+    }
+
+    function renderTaskPanel() {
       const listEl = document.getElementById('cal-day-list');
       const titleEl = document.getElementById('cal-day-title');
       const counterEl = document.getElementById('cal-day-counter');
       if (!listEl || !titleEl || !counterEl) return;
-
       const list = dayTasks(selectedDate);
       const done = list.filter(t => t.completed).length;
       titleEl.textContent = formatDayLong(selectedDate);
       counterEl.textContent = `${done} / ${list.length} DONE`;
-
+      document.getElementById('cal-day-islamic').textContent = islamicLine(selectedDate);
       listEl.innerHTML = list.length
-        ? list.map(taskRowHtml).join('')
+        ? list.map(t => taskRowHtml(t, true)).join('')
         : '<div class="p-6 text-center font-mono-code text-xs uppercase tracking-widest text-[#666666]">[NOTHING PLANNED FOR THIS DAY]</div>';
       bindTaskRowEvents(listEl);
+    }
+
+    function renderCalInstance(p) {
+      const body = document.getElementById(p + '-body');
+      if (!body) return;
+      syncToolbar(p);
+      const view = calPrefs.views[p];
+      body.innerHTML = view === 'week' ? weekBodyHtml(p) : (view === 'year' ? yearBodyHtml(p) : monthBodyHtml(p));
+      if (p === 'cal') renderTaskPanel(); else renderHabitPanel();
+    }
+
+    function renderCalendars() {
+      if (currentView === 'calendar') renderCalInstance('cal');
+      else if (currentView === 'habits') renderCalInstance('hab');
     }
 
     function setSelectedDate(key) {
       if (!isValidDateKey(key)) return;
       selectedDate = key;
-      const d = parseKey(key);
-      calYear = d.getFullYear();
-      calMonth = d.getMonth();
+      CAL.cal.anchor = key;
       const dateInput = document.getElementById('new-task-date');
       if (dateInput) dateInput.value = key;
       renderTasks();
     }
 
+    function selectDate(p, key) {
+      if (!isValidDateKey(key)) return;
+      if (p === 'cal') { setSelectedDate(key); return; }
+      habDate = key;
+      CAL.hab.anchor = key;
+      renderTasks();
+    }
+
     function setView(view) {
-      currentView = view === 'calendar' ? 'calendar' : 'tasks';
+      currentView = (view === 'calendar' || view === 'habits') ? view : 'tasks';
       document.getElementById('view-tasks').classList.toggle('hidden', currentView !== 'tasks');
       document.getElementById('view-calendar').classList.toggle('hidden', currentView !== 'calendar');
+      document.getElementById('view-habits').classList.toggle('hidden', currentView !== 'habits');
+      const wide = currentView !== 'tasks';
+      const mainEl = document.querySelector('main');
+      if (mainEl) mainEl.classList.toggle('layout-wide', wide);
+      document.body.classList.toggle('wide-active', wide);
       document.querySelectorAll('.view-tab').forEach((btn) => {
         const active = btn.dataset.view === currentView;
         btn.className = active
-          ? 'view-tab font-mono-code text-[11px] font-bold uppercase px-3.5 py-2 rounded-md border-2 border-[#111111] bg-[#111111] text-white transition-colors cursor-pointer'
-          : 'view-tab font-mono-code text-[11px] font-bold uppercase px-3.5 py-2 rounded-md border-2 border-[#111111] bg-white text-[#111111] hover:bg-[#E6E3DA] transition-colors cursor-pointer';
+          ? 'view-tab font-mono-code text-[11px] font-bold uppercase px-3 sm:px-3.5 py-2 rounded-md border-2 border-[#111111] bg-[#111111] text-white transition-colors cursor-pointer'
+          : 'view-tab font-mono-code text-[11px] font-bold uppercase px-3 sm:px-3.5 py-2 rounded-md border-2 border-[#111111] bg-white text-[#111111] hover:bg-[#E6E3DA] transition-colors cursor-pointer';
       });
       renderTasks();
+    }
+
+    function handleCalAction(p, act) {
+      if (act === 'prev') stepAnchor(p, -1);
+      else if (act === 'next') stepAnchor(p, 1);
+      else if (act === 'today') {
+        const t = todayKey();
+        CAL[p].anchor = t;
+        if (p === 'cal') { selectedDate = t; const di = document.getElementById('new-task-date'); if (di) di.value = t; } else { habDate = t; }
+      }
+      else if (act === 'view-week') calPrefs.views[p] = 'week';
+      else if (act === 'view-month') calPrefs.views[p] = 'month';
+      else if (act === 'view-year') calPrefs.views[p] = 'year';
+      else if (act === 'hijri') calPrefs.hijri = !calPrefs.hijri;
+      else if (act === 'islamic') calPrefs.islamic = !calPrefs.islamic;
+      saveCalPrefs();
+      renderTasks();
+    }
+
+    function bindCalRoot(p, rootId) {
+      const root = document.getElementById(rootId);
+      root.addEventListener('click', (e) => {
+        const actEl = e.target.closest('button[data-act]');
+        if (actEl) { handleCalAction(p, actEl.dataset.act); return; }
+        const gm = e.target.closest('[data-gomonth]');
+        if (gm) {
+          CAL[p].anchor = gm.dataset.gomonth;
+          calPrefs.views[p] = 'month';
+          saveCalPrefs();
+          renderTasks();
+          return;
+        }
+        const cell = e.target.closest('[data-date]');
+        if (cell) {
+          selectDate(p, cell.dataset.date);
+          if (window.innerWidth < 1024) {
+            const t = document.getElementById(p + '-day-title');
+            if (t && t.scrollIntoView) t.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }
+        }
+      });
+      root.addEventListener('keydown', (e) => {
+        if (e.key !== 'Enter' && e.key !== ' ') return;
+        const col = e.target.closest('div[data-date]');
+        if (col) { e.preventDefault(); selectDate(p, col.dataset.date); }
+      });
+      root.addEventListener('dblclick', (e) => {
+        if (p === 'cal' && e.target.closest('[data-date]')) setView('tasks');
+      });
+      root.addEventListener('change', (e) => {
+        const sel = e.target.closest('select[data-act="adj"]');
+        if (!sel) return;
+        calPrefs.adj = [-1, 0, 1].includes(Number(sel.value)) ? Number(sel.value) : 0;
+        hijriCache.clear();
+        saveCalPrefs();
+        renderTasks();
+      });
     }
 
     // Puts a task into its tier slot among the tasks of the same day (earlier times first)
@@ -1579,7 +2367,9 @@
         spaceKey: syncConfig.spaceKey,
         deviceId: DEVICE_ID,
         tasks,
-        deletedIds
+        deletedIds,
+        habits,
+        habitLogs
       };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
@@ -1623,6 +2413,11 @@
 
           tasks = merged.tasks;
           deletedIds = merged.deletedIds;
+          if (!Array.isArray(parsed) && (Array.isArray(parsed.habits) || parsed.habitLogs)) {
+            const hm = mergeHabitState(habits, habitLogs, Array.isArray(parsed.habits) ? parsed.habits : [], parsed.habitLogs || {}, deletedIds);
+            habits = hm.habits;
+            habitLogs = hm.logs;
+          }
           renderTasks();
           saveTasks('JSON IMPORTED');
           setDrawerFeedback(`Imported ${tasks.length} tasks from JSON.`, false);
@@ -1665,30 +2460,12 @@
       btn.addEventListener('click', () => setView(btn.dataset.view));
     });
 
-    // Calendar controls
-    document.getElementById('cal-prev-btn').addEventListener('click', () => {
-      calMonth -= 1;
-      if (calMonth < 0) { calMonth = 11; calYear -= 1; }
-      renderCalendar();
-    });
-    document.getElementById('cal-next-btn').addEventListener('click', () => {
-      calMonth += 1;
-      if (calMonth > 11) { calMonth = 0; calYear += 1; }
-      renderCalendar();
-    });
-    document.getElementById('cal-today-btn').addEventListener('click', () => setSelectedDate(todayKey()));
-    document.getElementById('cal-grid').addEventListener('click', (e) => {
-      const cell = e.target.closest('[data-date]');
-      if (!cell) return;
-      setSelectedDate(cell.dataset.date);
-      if (window.innerWidth < 640) {
-        const panel = document.getElementById('cal-day-title');
-        if (panel && panel.scrollIntoView) panel.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      }
-    });
-    document.getElementById('cal-grid').addEventListener('dblclick', (e) => {
-      if (e.target.closest('[data-date]')) setView('tasks');
-    });
+    // Calendar (tasks) + Habits calendar
+    document.getElementById('cal-toolbar').innerHTML = calToolbarHtml('cal');
+    document.getElementById('hab-toolbar').innerHTML = calToolbarHtml('hab');
+    bindCalRoot('cal', 'view-calendar');
+    bindCalRoot('hab', 'view-habits');
+
     document.getElementById('cal-open-day-btn').addEventListener('click', () => setView('tasks'));
     document.getElementById('cal-add-form').addEventListener('submit', (e) => {
       e.preventDefault();
@@ -1701,8 +2478,49 @@
       input.focus();
     });
 
+    // Habits
+    document.getElementById('hab-add-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const nameInput = document.getElementById('hab-name-input');
+      addHabit(nameInput.value, document.getElementById('hab-kind-select').value);
+      nameInput.value = '';
+      nameInput.focus();
+    });
+    document.getElementById('hab-day-list').addEventListener('change', (e) => {
+      const cb = e.target.closest('.habit-check');
+      if (!cb) return;
+      const row = cb.closest('[data-habit-id]');
+      if (row) toggleHabit(row.dataset.habitId, habDate, cb.checked);
+    });
+    document.getElementById('hab-day-list').addEventListener('click', (e) => {
+      const row = e.target.closest('[data-habit-id]');
+      if (!row) return;
+      if (e.target.closest('.habit-edit-btn')) openHabitModal(row.dataset.habitId);
+      else if (e.target.closest('.habit-del-btn')) deleteHabit(row.dataset.habitId);
+    });
+    document.getElementById('habit-edit-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = document.getElementById('habit-edit-name').value.trim();
+      const kind = document.getElementById('habit-edit-kind').value === 'bad' ? 'bad' : 'good';
+      if (!editingHabitId || !name) return;
+      const id = editingHabitId;
+      habits = habits.map(h => h.id === id ? { ...h, name, kind, updatedAt: Date.now() } : h);
+      closeHabitModal();
+      renderTasks();
+      saveTasks('HABIT UPDATED');
+    });
+    document.getElementById('close-habit-modal-btn').addEventListener('click', closeHabitModal);
+    document.getElementById('cancel-habit-edit-btn').addEventListener('click', closeHabitModal);
+    document.getElementById('habit-modal').addEventListener('click', (e) => {
+      if (e.target.id === 'habit-modal') closeHabitModal();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeHabitModal();
+    });
+
     // Immediate local boot before any network or background sync logic
     loadSyncConfig();
+    loadCalPrefs();
     loadTasksFromLocal();
     document.getElementById('new-task-date').value = selectedDate;
     renderTasks();
@@ -1851,6 +2669,8 @@
           await setDoc(ledgerDocRef, {
             tasks: mergedOut.tasks,
             deletedIds: mergedOut.deletedIds,
+            habits: snapPayload.habits || [],
+            habitLogs: snapPayload.habitLogs || {},
             updatedAt: snapPayload.updatedAt || Date.now(),
             deviceId: snapPayload.deviceId || DEVICE_ID
           }, { merge: true });
@@ -1888,13 +2708,24 @@
               } else {
                 const prevTasksJson = JSON.stringify(tasks);
                 const prevTombstonesJson = JSON.stringify(deletedIds);
+                const prevHabitsJson = JSON.stringify([habits, habitLogs]);
 
                 const merged = mergeLedgerState(tasks, deletedIds, remoteTasks, remoteTombstones);
                 tasks = merged.tasks;
                 deletedIds = merged.deletedIds;
+                const hm = mergeHabitState(
+                  habits, habitLogs,
+                  Array.isArray(data.habits) ? data.habits : [],
+                  data.habitLogs && typeof data.habitLogs === 'object' ? data.habitLogs : {},
+                  deletedIds
+                );
+                habits = hm.habits;
+                habitLogs = hm.logs;
                 hasUserHistory = true;
 
-                const changed = JSON.stringify(tasks) !== prevTasksJson || JSON.stringify(deletedIds) !== prevTombstonesJson;
+                const changed = JSON.stringify(tasks) !== prevTasksJson
+                  || JSON.stringify(deletedIds) !== prevTombstonesJson
+                  || JSON.stringify([habits, habitLogs]) !== prevHabitsJson;
                 if (changed) {
                   writeLocalStorageOnly();
                   renderTasks();
